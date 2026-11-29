@@ -1781,6 +1781,13 @@ body.is-preload #header .content .inner {
   text-indent: 4rem;
   overflow: hidden;
   white-space: nowrap;
+  /* Reset the global button styles; this is a button for keyboard users only. */
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  line-height: normal;
+  padding: 0;
 }
 
 #main article .close:before {
