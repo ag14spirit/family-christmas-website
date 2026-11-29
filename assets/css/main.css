@@ -1214,6 +1214,15 @@ button,
   white-space: nowrap;
 }
 
+input[type="submit"]:focus-visible,
+input[type="reset"]:focus-visible,
+input[type="button"]:focus-visible,
+button:focus-visible,
+.button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 input[type="submit"]:hover,
 input[type="reset"]:hover,
 input[type="button"]:hover,
@@ -1753,6 +1762,11 @@ body.is-preload #header .content .inner {
   opacity: 0;
 }
 
+/* Programmatic focus target only; not a tab stop. */
+#main article:focus {
+  outline: 0;
+}
+
 #main article.active {
   -moz-transform: translateY(0);
   -webkit-transform: translateY(0);
@@ -1772,6 +1786,13 @@ body.is-preload #header .content .inner {
   text-indent: 4rem;
   overflow: hidden;
   white-space: nowrap;
+  /* Reset the global button styles; this is a button for keyboard users only. */
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  line-height: normal;
+  padding: 0;
 }
 
 #main article .close:before {
@@ -1918,4 +1939,54 @@ body.is-preload #footer {
 
 .image.grid:hover>.image:not(:hover) {
   flex: 0.5;
+}
+/* Lightbox (click a grid photo to enlarge) */
+
+.image.grid>.image img {
+  cursor: zoom-in;
+}
+
+.image.grid>.image img:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+dialog.lightbox {
+  background: rgba(0, 0, 0, 0.92);
+  border: 0;
+  box-sizing: border-box;
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  padding: 3rem 1rem 1rem;
+  width: 100%;
+}
+
+dialog.lightbox[open] {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+
+dialog.lightbox img {
+  display: block;
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+dialog.lightbox .lightbox-close {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 2.5rem;
+  height: 3rem;
+  letter-spacing: 0;
+  line-height: 3rem;
+  padding: 0;
+  position: absolute;
+  right: 0.5rem;
+  top: 0;
+  width: 3rem;
 }

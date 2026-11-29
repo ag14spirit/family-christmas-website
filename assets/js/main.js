@@ -45,11 +45,32 @@
     locked = false;
 
   // Methods.
+  // Remember what opened an article so focus can go back when it closes.
+  var $trigger = null,
+    lastFocused = null;
+
+  document.addEventListener("focusin", function (event) {
+    if (!$(event.target).closest("#main").length) lastFocused = event.target;
+  });
+
+  // Move keyboard/screen reader focus into the article that just opened.
+  function focusArticle($article) {
+    $article.attr("tabindex", "-1");
+    $article[0].focus({ preventScroll: true });
+  }
+
   $main._show = function (id, initial) {
     var $article = $main_articles.filter("#" + id);
 
     // No such article? Bail.
     if ($article.length == 0) return;
+
+    // Opening from the page (not swapping articles)? Remember the trigger.
+    // (The browser resets focus to <body> on fragment navigation, so use the
+    // last element that had focus rather than document.activeElement.)
+    if (!$body.hasClass("is-article-visible")) {
+      $trigger = lastFocused ? $(lastFocused) : null;
+    }
 
     // Handle lock.
 
@@ -71,6 +92,7 @@
       // Show main, article.
       $main.show();
       $article.show();
+      focusArticle($article);
 
       // Activate article.
       $article.addClass("active");
@@ -106,6 +128,7 @@
 
         // Show article.
         $article.show();
+        focusArticle($article);
 
         // Activate article.
         setTimeout(function () {
@@ -136,6 +159,7 @@
         // Show main, article.
         $main.show();
         $article.show();
+        focusArticle($article);
 
         // Activate article.
         setTimeout(function () {
@@ -152,6 +176,12 @@
       }, delay);
     }
   };
+
+  // Return focus to whatever opened the article, if it is still on the page.
+  function restoreFocus() {
+    if ($trigger && $trigger.length && $trigger.is(":visible")) $trigger[0].focus();
+    $trigger = null;
+  }
 
   $main._hide = function (addState) {
     var $article = $main_articles.filter(".active");
@@ -180,6 +210,7 @@
       // Show footer, header.
       $footer.show();
       $header.show();
+      restoreFocus();
 
       // Unmark as visible.
       $body.removeClass("is-article-visible");
@@ -211,6 +242,7 @@
       // Show footer, header.
       $footer.show();
       $header.show();
+      restoreFocus();
 
       // Unmark as visible.
       setTimeout(function () {
@@ -232,7 +264,7 @@
     var $this = $(this);
 
     // Close.
-    $('<div class="close">Close</div>')
+    $('<button type="button" class="close" aria-label="Close">Close</button>')
       .appendTo($this)
       .on("click", function () {
         location.hash = "";
