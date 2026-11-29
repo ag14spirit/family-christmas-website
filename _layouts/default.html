@@ -295,6 +295,12 @@
         -webkit-animation-delay: 3s, 1.5s;
         animation-delay: 3s, 1.5s;
       }
+
+      @media (prefers-reduced-motion: reduce) {
+        .snowflakes {
+          display: none;
+        }
+      }
     </style>
 
     <!-- Scripts -->
