@@ -1940,3 +1940,48 @@ body.is-preload #footer {
 .image.grid:hover>.image:not(:hover) {
   flex: 0.5;
 }
+/* Lightbox (click a grid photo to enlarge) */
+
+.image.grid>.image img {
+  cursor: zoom-in;
+}
+
+dialog.lightbox {
+  background: rgba(0, 0, 0, 0.92);
+  border: 0;
+  box-sizing: border-box;
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  padding: 3rem 1rem 1rem;
+  width: 100%;
+}
+
+dialog.lightbox[open] {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+
+dialog.lightbox img {
+  display: block;
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+dialog.lightbox .lightbox-close {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 2.5rem;
+  height: 3rem;
+  letter-spacing: 0;
+  line-height: 3rem;
+  padding: 0;
+  position: absolute;
+  right: 0.5rem;
+  top: 0;
+  width: 3rem;
+}
