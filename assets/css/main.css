@@ -1946,6 +1946,11 @@ body.is-preload #footer {
   cursor: zoom-in;
 }
 
+.image.grid>.image img:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 dialog.lightbox {
   background: rgba(0, 0, 0, 0.92);
   border: 0;

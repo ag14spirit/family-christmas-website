@@ -33,6 +33,43 @@
     lightboxImg.removeAttribute("src");
   });
 
+  // Make each grid photo a keyboard-operable button. Done in JS so the
+  // markdown content stays untouched. The photo's alt text is its name.
+  document.querySelectorAll(".image.grid img").forEach(function (img) {
+    img.setAttribute("role", "button");
+    img.setAttribute("tabindex", "0");
+    img.setAttribute("aria-haspopup", "dialog");
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var img = e.target.closest && e.target.closest(".image.grid img");
+    if (img && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      open(img);
+    }
+  });
+
+  // Esc: close only the lightbox. Without this, the Esc keyup that follows
+  // would reach main.js and also close the article behind the lightbox.
+  var swallowEscKeyup = false;
+  lightbox.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      swallowEscKeyup = true;
+      close();
+    }
+  });
+  window.addEventListener(
+    "keyup",
+    function (e) {
+      if (e.key === "Escape" && swallowEscKeyup) {
+        swallowEscKeyup = false;
+        e.stopImmediatePropagation();
+      }
+    },
+    true
+  );
+
   // Delegate clicks on any grid image.
   document.addEventListener("click", function (e) {
     var img = e.target.closest(".image.grid img");
