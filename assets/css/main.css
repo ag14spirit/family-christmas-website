@@ -1762,6 +1762,11 @@ body.is-preload #header .content .inner {
   opacity: 0;
 }
 
+/* Programmatic focus target only; not a tab stop. */
+#main article:focus {
+  outline: 0;
+}
+
 #main article.active {
   -moz-transform: translateY(0);
   -webkit-transform: translateY(0);
