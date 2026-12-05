@@ -381,6 +381,18 @@ h6 {
   font-size: 0.6rem;
 }
 
+/* Card subtitles: styled like an h3 heading, but marked up as a paragraph
+   because a subtitle doesn't start a new section. */
+.subtitle {
+  color: var(--color-fg);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.2rem;
+  line-height: 1.5;
+  margin: 0 0 1rem 0;
+  text-transform: uppercase;
+}
+
 @media screen and (max-width: 736px) {
 
   h1 {
