@@ -92,6 +92,17 @@ The `theme` value becomes a CSS body class (`theme-christmas`, `theme-baby-girl`
 - Update meta tags in the layout for SEO/social sharing
 - The snowflakes are CSS-based (inline in `default.html`)
 
+## Photo Privacy
+
+Phone photos often record exactly where they were taken. Run this once in each clone so GPS data is removed whenever you commit a photo:
+
+```bash
+brew install exiftool
+git config core.hooksPath .githooks
+```
+
+A GitHub Action also checks every push and fails if a photo still has coordinates. That is only an alarm: by then the photo is already public. Photos added through github.com skip the hook, so strip those first with `exiftool -gps:all= photo.jpg`.
+
 ## Testing Locally (Optional)
 
 Want to preview before pushing?
