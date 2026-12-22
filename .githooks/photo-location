@@ -1,0 +1,33 @@
+#!/bin/sh
+# Find or remove GPS coordinates in photos. Needs exiftool.
+#   .githooks/photo-location check PATH...   list files with coordinates, exit 1 if any
+#   .githooks/photo-location strip FILE...   remove location tags in place, no re-encoding
+set -eu
+
+mode=$1
+shift
+[ $# -gt 0 ] || exit 0
+
+if ! command -v exiftool >/dev/null 2>&1; then
+  echo "exiftool is needed to check photos for GPS data." >&2
+  echo "  macOS: brew install exiftool   Debian/Ubuntu: sudo apt install libimage-exiftool-perl" >&2
+  exit 2
+fi
+
+case $mode in
+  strip)
+    exiftool -q -q -m -P -overwrite_original '-gps:all=' '-xmp:gps*=' '-GPSCoordinates=' "$@"
+    ;;
+  check)
+    # exiftool exits non-zero when no file matches, so judge by the output.
+    found=$(exiftool -q -q -m -r -if '$GPSLatitude or $GPSLongitude or $GPSCoordinates' \
+      -p '$directory/$filename' "$@" || true)
+    [ -z "$found" ] && exit 0
+    echo "$found"
+    exit 1
+    ;;
+  *)
+    echo "usage: photo-location check|strip FILE..." >&2
+    exit 2
+    ;;
+esac
