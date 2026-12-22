@@ -73,13 +73,13 @@
       <main id="main">
 
         <article id="faimes">
-          {{ content }}
+          {{ content | replace: ' loading="lazy"', '' | replace: '<img ', '<img loading="lazy" ' }}
         </article>
 
         {% if page.menu_file %}
         <article id="menu">
           {% capture menu_markdown %}{% include_relative {{ page.menu_file }} %}{% endcapture %}
-          {{ menu_markdown | markdownify }}
+          {{ menu_markdown | markdownify | replace: ' loading="lazy"', '' | replace: '<img ', '<img loading="lazy" ' }}
         </article>
         {% endif %}
 
@@ -309,13 +309,6 @@
     <script src="assets/js/util.js" defer></script>
     <script src="assets/js/main.js" defer></script>
     <script src="assets/js/lightbox.js" defer></script>
-    <script>
-      document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('#main article img').forEach(function (img) {
-          img.loading = 'lazy';
-        });
-      });
-    </script>
     <script>
       document.getElementById("contactForm").addEventListener("submit", function (e) {
         e.preventDefault();

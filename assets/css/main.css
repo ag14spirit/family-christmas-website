@@ -1765,7 +1765,9 @@ body.is-preload #header .content .inner {
   z-index: 3;
 }
 
+/* Hidden until main.js opens it, so its lazy photos do not download early. */
 #main article {
+  display: none;
   -moz-transform: translateY(0.25rem);
   -webkit-transform: translateY(0.25rem);
   -ms-transform: translateY(0.25rem);
