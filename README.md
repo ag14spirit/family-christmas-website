@@ -44,16 +44,17 @@ Your site will be live at `https://yourusername.github.io/your-repo-name`
 
 Each year, just:
 
-1. Create `content/2026.md` with your new Christmas card content
-2. (Optional) Create `content/menu-2026.md` if you have a menu
-3. Update `index.html` front matter:
+1. Copy `index.html` to a page named for the card it shows now (for example `2025.html`), so that card keeps a permanent address
+2. Create `content/2026.md` with your new Christmas card content
+3. (Optional) Create `content/menu-2026.md` if you have a menu
+4. Update `index.html` front matter:
    ```yaml
    year: 2026
    content_file: content/2026.md
    menu_file: content/menu-2026.md
    ```
-4. (Optional) Set `theme`, `theme_title`, `theme_greeting`, and `theme_description` in the front matter to customize the title and color scheme
-5. Commit and push
+5. (Optional) Set `theme`, `theme_title`, `theme_greeting`, and `theme_description` in the front matter to customize the title and color scheme
+6. Commit and push
 
 GitHub Pages rebuilds automatically. Done.
 

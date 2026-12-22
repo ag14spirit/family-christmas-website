@@ -14,7 +14,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:description"
       content="{{ page.theme_greeting | default: 'Wishing you all a wonderful Christmas and an exciting new year!' }}" />
-    <meta property="og:url" content="https://mckennafam.com" />
+    <meta property="og:url" content="https://mckennafam.com{{ page.url | remove: 'index.html' | remove: '.html' }}" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image"
       content="{{ page.og_preview | default: 'https://mckennafam.com/images/2024%20preview.jpg' }}" />
