@@ -126,6 +126,7 @@
             Project</a>
           (CC BY 3.0)
         </p>
+        <button type="button" id="snowToggle" hidden>Stop the snow</button>
       </footer>
     </div>
 
@@ -155,6 +156,25 @@
         width: 100vw;
         z-index: 99999999999;
         pointer-events: none;
+      }
+
+      /* Keep the snow off the letter while someone is reading, and off when stopped. */
+      body.is-article-visible .snowflakes,
+      body.is-snow-stopped .snowflakes {
+        display: none;
+      }
+
+      #snowToggle[hidden] {
+        display: none;
+      }
+
+      #snowToggle {
+        box-shadow: none;
+        font-family: inherit;
+        font-size: 0.8rem;
+        margin-top: 0.5rem;
+        text-decoration: underline;
+        text-underline-offset: 0.3em;
       }
 
       .snowflake {
@@ -297,7 +317,8 @@
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .snowflakes {
+        .snowflakes,
+        #snowToggle {
           display: none;
         }
       }
@@ -309,6 +330,19 @@
     <script src="assets/js/util.js" defer></script>
     <script src="assets/js/main.js" defer></script>
     <script src="assets/js/lightbox.js" defer></script>
+    <script>
+      // Offer the snow control only on themes that have snow.
+      (function () {
+        var toggle = document.getElementById("snowToggle");
+        var snow = getComputedStyle(document.body).getPropertyValue("--snowflakes-display").trim();
+        if (snow === "none") return;
+        toggle.hidden = false;
+        toggle.addEventListener("click", function () {
+          var stopped = document.body.classList.toggle("is-snow-stopped");
+          toggle.textContent = stopped ? "Let it snow" : "Stop the snow";
+        });
+      })();
+    </script>
     <script>
       document.getElementById("contactForm").addEventListener("submit", function (e) {
         e.preventDefault();
