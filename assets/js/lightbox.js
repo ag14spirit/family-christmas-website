@@ -70,14 +70,19 @@
     true
   );
 
-  // Delegate clicks on any grid image.
-  document.addEventListener("click", function (e) {
-    var img = e.target.closest(".image.grid img");
-    if (img) {
-      e.stopPropagation();
-      open(img);
-    }
-  });
+  // Delegate clicks on any grid image. Listen in the capture phase, because
+  // main.js stops clicks inside an article from bubbling up to the document.
+  document.addEventListener(
+    "click",
+    function (e) {
+      var img = e.target.closest(".image.grid img");
+      if (img) {
+        e.stopPropagation();
+        open(img);
+      }
+    },
+    true
+  );
 
   // Clicks inside the dialog must not reach <body>, where main.js
   // would treat them as "click outside" and close the open article.

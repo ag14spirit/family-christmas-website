@@ -44,16 +44,17 @@ Your site will be live at `https://yourusername.github.io/your-repo-name`
 
 Each year, just:
 
-1. Create `content/2026.md` with your new Christmas card content
-2. (Optional) Create `content/menu-2026.md` if you have a menu
-3. Update `index.html` front matter:
+1. Copy `index.html` to a page named for the card it shows now (for example `2025.html`), so that card keeps a permanent address
+2. Create `content/2026.md` with your new Christmas card content
+3. (Optional) Create `content/menu-2026.md` if you have a menu
+4. Update `index.html` front matter:
    ```yaml
    year: 2026
    content_file: content/2026.md
    menu_file: content/menu-2026.md
    ```
-4. (Optional) Set `theme`, `theme_title`, `theme_greeting`, and `theme_description` in the front matter to customize the title and color scheme
-5. Commit and push
+5. (Optional) Set `theme`, `theme_title`, `theme_greeting`, and `theme_description` in the front matter to customize the title and color scheme
+6. Commit and push
 
 GitHub Pages rebuilds automatically. Done.
 
@@ -91,6 +92,17 @@ The `theme` value becomes a CSS body class (`theme-christmas`, `theme-baby-girl`
 - CSS variables in `_page.scss` control colors — add a new `body.theme-*` block to create a custom palette for any year
 - Update meta tags in the layout for SEO/social sharing
 - The snowflakes are CSS-based (inline in `default.html`)
+
+## Photo Privacy
+
+Phone photos often record exactly where they were taken. Run this once in each clone so GPS data is removed whenever you commit a photo:
+
+```bash
+brew install exiftool
+git config core.hooksPath .githooks
+```
+
+A GitHub Action also checks every push and fails if a photo still has coordinates. That is only an alarm: by then the photo is already public. Photos added through github.com skip the hook, so strip those first with `exiftool -gps:all= photo.jpg`.
 
 ## Testing Locally (Optional)
 

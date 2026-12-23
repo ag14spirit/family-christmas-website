@@ -32,6 +32,7 @@ body.is-preload #header .content .inner {
 /* Main */
 
 #main article {
+  display: block;
   opacity: 1;
   margin: 4rem 0 0 0;
 }

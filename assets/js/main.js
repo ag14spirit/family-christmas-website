@@ -23,8 +23,9 @@
     xxsmall: [null, "360px"],
   });
 
-  // Play initial animations on page load.
-  $window.on("load", function () {
+  // Play initial animations once the page is parsed. Waiting for "load" would
+  // keep the header invisible until every image had downloaded.
+  $(function () {
     window.setTimeout(function () {
       $body.removeClass("is-preload");
     }, 100);
