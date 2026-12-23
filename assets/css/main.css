@@ -176,7 +176,8 @@ table {
 }
 
 body {
-  -webkit-text-size-adjust: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 mark {
@@ -242,14 +243,16 @@ body.is-preload *:after {
 
 /* Type */
 
+/* Percentages keep the original pt sizes at browser defaults while following
+   the reader's own font size setting. */
 html {
-  font-size: 16pt;
+  font-size: 133.33%;
 }
 
 @media screen and (max-width: 1680px) {
 
   html {
-    font-size: 12pt;
+    font-size: 100%;
   }
 
 }
@@ -257,7 +260,7 @@ html {
 @media screen and (max-width: 736px) {
 
   html {
-    font-size: 11pt;
+    font-size: 91.67%;
   }
 
 }
@@ -265,7 +268,7 @@ html {
 @media screen and (max-width: 360px) {
 
   html {
-    font-size: 10pt;
+    font-size: 83.33%;
   }
 
 }
@@ -326,6 +329,7 @@ h6 {
   margin: 0 0 1rem 0;
   text-transform: uppercase;
   letter-spacing: 0.2rem;
+  overflow-wrap: break-word;
 }
 
 h1 a,
@@ -1889,8 +1893,8 @@ body.is-preload #header .content .inner {
 }
 
 #footer .copyright {
-  letter-spacing: 0.2rem;
-  font-size: 0.6rem;
+  letter-spacing: 0.1rem;
+  font-size: 0.75rem;
   opacity: 0.75;
   margin-bottom: 0;
   text-transform: uppercase;
