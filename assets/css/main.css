@@ -2046,3 +2046,91 @@ dialog.lightbox .lightbox-close {
   top: 0;
   width: 3rem;
 }
+
+/* Print - the open card (or the cover) as dark text on white paper */
+
+@media print {
+
+  html {
+    font-size: 11pt;
+  }
+
+  body[class] {
+    --color-bg: #ffffff;
+    --color-fg: #1b1f22;
+    --color-fg-light: #55595c;
+    background: none;
+  }
+
+  #bg,
+  #footer,
+  #header nav,
+  #main article .close,
+  #main article .actions,
+  body .snowflakes {
+    display: none;
+  }
+
+  /* Backgrounds don't print, so the foil titles need a real color. */
+  .gold,
+  body[class] .gold {
+    background: none;
+    color: var(--color-fg);
+    -webkit-text-fill-color: currentColor;
+  }
+
+  /* The tree is white, so flip it for paper. */
+  #header .logo img {
+    filter: invert(1);
+  }
+
+  #header {
+    background: none;
+  }
+
+  #wrapper {
+    display: block;
+    min-height: 0;
+    padding: 0;
+  }
+
+  #main article {
+    background: none;
+    opacity: 1;
+    padding: 0;
+    transform: none;
+    width: auto;
+  }
+
+  .image img,
+  .image.grid>.image img {
+    border: 0;
+  }
+
+  .image.main img {
+    max-height: 5in;
+    object-fit: contain;
+  }
+
+  .image.grid>.image {
+    height: 1.75in;
+  }
+
+  .image,
+  .image.grid {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+
+}
