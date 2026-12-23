@@ -1967,6 +1967,17 @@ body.is-preload #footer {
 
 }
 
+/* Touch screens can't hover, so show photos in color from the start. */
+@media (hover: none) {
+
+  .image img,
+  .image.grid>.image img {
+    -webkit-filter: none;
+    filter: none;
+  }
+
+}
+
 @media (hover: hover) {
 
   .image.grid>.image:hover {
