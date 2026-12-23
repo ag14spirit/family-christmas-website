@@ -349,6 +349,7 @@ h6.major {
   width: -webkit-max-content;
   width: -ms-max-content;
   width: max-content;
+  max-width: 100%;
   padding-bottom: 0.5rem;
   margin: 0 0 2rem 0;
 }
@@ -1921,7 +1922,9 @@ body.is-preload #footer {
   background-clip: text;
 }
 
-/* Image Grid - flex row, fills full width, max 4 per row */
+/* Image Grid - three photos per row, or two on phones and in sets of two or
+   four. --photo-basis only decides where rows break; photos then grow to fill
+   the row, which also leaves room for the hovered one to widen. */
 .image.grid {
   display: flex;
   flex-wrap: wrap;
@@ -1931,7 +1934,7 @@ body.is-preload #footer {
 }
 
 .image.grid>.image {
-  flex: 1 1 0;
+  flex: 1 1 var(--photo-basis, 26%);
   min-width: 0;
   overflow: hidden;
   height: 20vh;
@@ -1951,8 +1954,25 @@ body.is-preload #footer {
   filter: grayscale(100%);
 }
 
-.image.grid>.image:hover {
-  flex: 4;
+.image.grid>.image:first-child:nth-last-child(4),
+.image.grid>.image:first-child:nth-last-child(4)~.image {
+  --photo-basis: 35%;
+}
+
+@media screen and (max-width: 736px) {
+
+  .image.grid>.image {
+    --photo-basis: 35%;
+  }
+
+}
+
+@media (hover: hover) {
+
+  .image.grid>.image:hover {
+    flex-grow: 8;
+  }
+
 }
 
 .image.grid>.image:hover img {
@@ -1961,9 +1981,6 @@ body.is-preload #footer {
   transform: none;
 }
 
-.image.grid:hover>.image:not(:hover) {
-  flex: 0.5;
-}
 /* Lightbox (click a grid photo to enlarge) */
 
 .image.grid>.image img {
