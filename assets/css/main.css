@@ -176,7 +176,8 @@ table {
 }
 
 body {
-  -webkit-text-size-adjust: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 mark {
@@ -242,14 +243,16 @@ body.is-preload *:after {
 
 /* Type */
 
+/* Percentages keep the original pt sizes at browser defaults while following
+   the reader's own font size setting. */
 html {
-  font-size: 16pt;
+  font-size: 133.33%;
 }
 
 @media screen and (max-width: 1680px) {
 
   html {
-    font-size: 12pt;
+    font-size: 100%;
   }
 
 }
@@ -257,7 +260,7 @@ html {
 @media screen and (max-width: 736px) {
 
   html {
-    font-size: 11pt;
+    font-size: 91.67%;
   }
 
 }
@@ -265,7 +268,7 @@ html {
 @media screen and (max-width: 360px) {
 
   html {
-    font-size: 10pt;
+    font-size: 83.33%;
   }
 
 }
@@ -326,6 +329,7 @@ h6 {
   margin: 0 0 1rem 0;
   text-transform: uppercase;
   letter-spacing: 0.2rem;
+  overflow-wrap: break-word;
 }
 
 h1 a,
@@ -357,13 +361,14 @@ h6.major {
 h1 {
   font-size: 2.25rem;
   line-height: 1.3;
-  letter-spacing: 0.5rem;
+  /* Tightens only when large text would split words on a phone. */
+  letter-spacing: min(0.5rem, 2vw);
 }
 
 h2 {
   font-size: 1.5rem;
   line-height: 1.4;
-  letter-spacing: 0.5rem;
+  letter-spacing: min(0.5rem, 2vw);
 }
 
 h3 {
@@ -1889,8 +1894,8 @@ body.is-preload #header .content .inner {
 }
 
 #footer .copyright {
-  letter-spacing: 0.2rem;
-  font-size: 0.6rem;
+  letter-spacing: 0.1rem;
+  font-size: 0.75rem;
   opacity: 0.75;
   margin-bottom: 0;
   text-transform: uppercase;
@@ -1967,6 +1972,17 @@ body.is-preload #footer {
 
 }
 
+/* Touch screens can't hover, so show photos in color from the start. */
+@media (hover: none) {
+
+  .image img,
+  .image.grid>.image img {
+    -webkit-filter: none;
+    filter: none;
+  }
+
+}
+
 @media (hover: hover) {
 
   .image.grid>.image:hover {
@@ -2030,4 +2046,92 @@ dialog.lightbox .lightbox-close {
   right: 0.5rem;
   top: 0;
   width: 3rem;
+}
+
+/* Print - the open card (or the cover) as dark text on white paper */
+
+@media print {
+
+  html {
+    font-size: 11pt;
+  }
+
+  body[class] {
+    --color-bg: #ffffff;
+    --color-fg: #1b1f22;
+    --color-fg-light: #55595c;
+    background: none;
+  }
+
+  #bg,
+  #footer,
+  #header nav,
+  #main article .close,
+  #main article .actions,
+  body .snowflakes {
+    display: none;
+  }
+
+  /* Backgrounds don't print, so the foil titles need a real color. */
+  .gold,
+  body[class] .gold {
+    background: none;
+    color: var(--color-fg);
+    -webkit-text-fill-color: currentColor;
+  }
+
+  /* The tree is white, so flip it for paper. */
+  #header .logo img {
+    filter: invert(1);
+  }
+
+  #header {
+    background: none;
+  }
+
+  #wrapper {
+    display: block;
+    min-height: 0;
+    padding: 0;
+  }
+
+  #main article {
+    background: none;
+    opacity: 1;
+    padding: 0;
+    transform: none;
+    width: auto;
+  }
+
+  .image img,
+  .image.grid>.image img {
+    border: 0;
+  }
+
+  .image.main img {
+    max-height: 5in;
+    object-fit: contain;
+  }
+
+  .image.grid>.image {
+    height: 1.75in;
+  }
+
+  .image,
+  .image.grid {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+
 }
