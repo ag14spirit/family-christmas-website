@@ -234,6 +234,27 @@ const paper = LAYERS.map((layer, i) => {
   return { ...wood[i], cuts: [shape], drawn };
 });
 
+/* ---------- spacer ring for lights ---------- */
+
+// The same ring goes behind sheet 2 and behind sheet 3. A light strip sticks to
+// its inside wall, and the cord leaves through a gap low on the right side.
+const WALL = 40, GAP = [1015, 1061];
+const spacer = (() => {
+  const hollow = offset(board, -WALL);
+  // Room for a strip and its glue, plus a margin for looking in from the side.
+  const strip = subtract(hollow, offset(hollow, -40));
+  for (const i of [1, 2])
+    if (area(subtract(strip, raw[i])) > 1) throw new Error(`Lights would show around ${LAYERS[i].name}`);
+  // Soft inside corners, so a strip can follow them.
+  const ring = subtract(cutterSafe(subtract(board, hollow), 25),
+    [wind(toInt([[1000, GAP[0]], [1110, GAP[0]], [1110, GAP[1]], [1000, GAP[1]]]), true)]);
+  return { name: "Spacer ring for lights", cuts: [finish(ring, "Spacer ring", 0.12)], grooves: [], inscription: [] };
+})();
+const stripUnits = offset(board, -WALL)[0].reduce((s, p, i, l) => {
+  const q = l[(i + 1) % l.length];
+  return s + Math.hypot(q.X - p.X, q.Y - p.Y) / S;
+}, 0) - (GAP[1] - GAP[0]);
+
 /* ---------- writers ---------- */
 
 const d = (loop, close = true) => "M" + loop.map(([x, y]) => `${+x.toFixed(2)} ${+y.toFixed(2)}`).join("L") + (close ? "Z" : "");
@@ -285,8 +306,8 @@ const manifold = await Module();
 manifold.setup();
 
 // 200 mm tall sheets, 3 mm thick, with lines and letters sunk 0.8 mm.
-function stl(layer) {
-  const MM = 200 / BOARD.h, THICK = 3, SINK = 0.8;
+function stl(layer, THICK = 3) {
+  const MM = 200 / BOARD.h, SINK = 0.8;
   // Turning y the right way up reverses each loop, so reverse it back.
   const flat = (loop) => loop.map(([x, y]) => [x * MM, (BOARD.h - y) * MM]).reverse();
   const section = (loops) => new manifold.CrossSection(loops, "Positive");
@@ -422,6 +443,9 @@ ASSEMBLY
   - Every sheet has the same outside shape. Glue them in order, lining up the edges.
   - The picture on the website uses maple, ash, oak, cherry, beech, maple, walnut, dark walnut.
 
+LIGHTS (OPTIONAL)
+  - The spacer ring makes room for LED strips. See LIGHTS.txt.
+
 These files have been checked by software but not yet test cut. Try sheet 7 in
 scrap first: it has the smallest details.
 `;
@@ -439,10 +463,92 @@ Each sheet is 191.3 x 200 x 3 mm and lies flat. The finished stack is 24 mm deep
     change filament at 2.2 mm: the lower color shows through.
   - Wood-filled filament in a few shades looks closest to the website.
   - Glue the sheets in order, lining up the outside edges.
+  - Optional lights: the spacer ring makes room for LED strips. See LIGHTS.txt.
 
 These files have been checked by software but not yet test printed. Sheet 7 has
 the smallest details, so try that one first.
 `;
+
+const both = (mm) => `${(mm / 304.8).toFixed(1)} ft (${(mm / 1000).toFixed(2)} m)`;
+
+const lights = ({ make, strip, depth, extra }) => `LIGHTING THE NATIVITY FROM BEHIND
+
+Two hollow spaces hold the light: one makes the star shine, the other makes the
+sky glow behind Bethlehem. The spacer ring creates both. The sheets in front
+hide the ring and the lights.
+
+YOU NEED
+${make}
+  - Warm white LED strip, 2700K to 3000K, 5 V with a USB plug, 8 to 10 mm wide.
+    One run around a ring takes about ${both(strip)}, so ${both(strip * 2)} for both.
+    You can use two strips, or one strip that leaves the first gap and enters the
+    second. Cut strips only at their marked cut lines.
+  - Glue, and double-sided tape for sheet 1.
+
+THE STACK, SEEN FROM ABOVE
+
+  back    1  Backing
+          =  SPACER A   lights inside: the star shines
+          2  Star
+          =  SPACER B   lights inside: the sky glows
+          3  Bethlehem
+          4  Hills
+          5  Stable
+          6  Holy Family
+          7  Shepherds and Kings
+  front   8  Frame
+
+Finished depth: ${depth}
+
+STEPS
+  1. Plug in the strip and check that all of it lights up.
+  2. Glue sheets 3 to 8 together in order. Let the glue dry.
+  3. Glue spacer B to the back of sheet 3, lining up the outside edges. Seen from
+     the front, the cord gap is low on the right.
+  4. Stick the strip to the inside wall of spacer B. Start at the gap, go all the
+     way around, and lay the cord in the gap. Face the lights toward the middle.
+  5. Plug it in again, look from the front, and fix any dark spots now. Unplug it.
+  6. Glue sheet 2 to the back of spacer B.
+  7. Glue spacer A to the back of sheet 2, with its gap in the same place. Add
+     its strip the same way.
+  8. Tape sheet 1 on last. Tape lets you open the back if a light fails there.
+
+TIPS
+  - Light needs pale surfaces to bounce off. Keep the fronts of sheets 1 and 2 and
+    the insides of the spacers light wood, white, or cream.
+  - If you see separate dots of light, turn the strip to face the back sheet, or
+    lay a strip of baking parchment or frosted film loosely over it.
+  - Want only one light? Use spacer B alone. The sky will glow but the star won't.
+
+SAFETY
+  - Use low-voltage LED strips only. Never use candles or string lights that
+    plug straight into a wall outlet.
+  - Don't run a strip while it is wound on its reel, and don't cover the cord gap.
+${extra}  - Run it for an hour while you watch, and feel the back. It should be no more
+    than slightly warm. Unplug it when nobody is home.
+
+This spacer and these steps have not been test built yet. Lay everything out dry
+before you glue.
+`;
+
+const CNC_LIGHTS = lights({
+  make: `  - Spacer rings, stacked until each space is 1/2 in deep:
+      1/8 in stock: cut 8 rings, 4 for each space
+      1/4 in stock: cut 4 rings, 2 for each space
+    The file is spacer-ring-for-lights, in the svg and dxf folders.`,
+  strip: stripUnits * 0.254,
+  depth: "2 in with 1/8 in stock, 3 in with 1/4 in stock.",
+  extra: "",
+});
+const PRINT_LIGHTS = lights({
+  make: `  - Two spacer rings. Print spacer-ring-for-lights.stl twice. Each is 12 mm tall.
+    White filament works best.`,
+  strip: stripUnits * (200 / BOARD.h),
+  depth: "48 mm.",
+  extra: `  - PLA starts to soften near 60 C (140 F). Choose a low-power strip, or print
+    the spacers in PETG.
+`,
+});
 
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(ROOT, "assets/js/nativity/layers.js"),
@@ -460,6 +566,11 @@ wood.forEach((layer, i) => {
   cnc[`nativity-cnc-laser/dxf/${slug(layer, i)}.dxf`] = dxf(layer);
   print[`nativity-3d-print/${slug(layer, i)}.stl`] = stl(layer);
 });
+cnc["nativity-cnc-laser/LIGHTS.txt"] = CNC_LIGHTS.replaceAll("\n", "\r\n");
+cnc["nativity-cnc-laser/svg/spacer-ring-for-lights.svg"] = svg(spacer);
+cnc["nativity-cnc-laser/dxf/spacer-ring-for-lights.dxf"] = dxf(spacer);
+print["nativity-3d-print/LIGHTS.txt"] = PRINT_LIGHTS.replaceAll("\n", "\r\n");
+print["nativity-3d-print/spacer-ring-for-lights.stl"] = stl(spacer, 12);
 zip("nativity-cnc-laser.zip", cnc);
 zip("nativity-3d-print.zip", print);
 await pdf(path.join(OUT, "nativity-paper.pdf"));

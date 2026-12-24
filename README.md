@@ -102,7 +102,7 @@ The `theme` value becomes a CSS body class (`theme-christmas`, `theme-baby-girl`
 - `assets/js/nativity/scene.js` holds the wood colors, grain, lighting, and camera.
 - `assets/js/nativity/three.min.js` is a trimmed copy of [three.js](https://threejs.org) 0.188.0 (MIT).
 - `images/nativity.jpg` is the link preview, and the picture shown when a browser can't draw 3D. Replace it if the scene changes. `tools/nativity/cover.jpg` is the daylight version on the cover of the PDF.
-- `downloads/` holds what visitors get from "Make your own": a PDF for paper, STL files for 3D printers, and SVG and DXF files for CNC and laser cutters.
+- `downloads/` holds what visitors get from "Make your own": a PDF for paper, STL files for 3D printers, and SVG and DXF files for CNC and laser cutters. The two machine downloads also hold a spacer ring and `LIGHTS.txt`, for adding LED strips.
 
 Only a change to `art.js` needs a build. It merges each sheet into one connected outline, rounds inside corners for a 1/16 in bit, and rewrites the downloads:
 
