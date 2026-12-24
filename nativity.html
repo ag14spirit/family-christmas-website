@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8" />
+    <title>A Nativity in Eight Layers | McKenna Family</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="A layered wooden nativity you can turn in your hands and take apart." />
+    <meta name="theme-color" content="#495644" />
+    <meta property="og:title" content="A Nativity in Eight Layers" />
+    <meta property="og:type" content="website" />
+    <meta property="og:description" content="Glory to God in the highest." />
+    <meta property="og:url" content="https://mckennafam.com/nativity" />
+    <meta property="og:image" content="https://mckennafam.com/images/nativity.jpg" />
+    <meta property="og:image:width" content="1240" />
+    <meta property="og:image:height" content="1240" />
+    <meta property="og:image:alt" content="A nativity scene cut from eight layers of wood" />
+    <link rel="icon" type="image/x-icon" href="images/tree-icon.ico" />
+    <link rel="preload" href="assets/webfonts/marcellus.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="modulepreload" href="assets/js/nativity/scene.js" />
+    <link rel="modulepreload" href="assets/js/nativity/art.js" />
+    <link rel="modulepreload" href="assets/js/nativity/three.min.js" />
+    <style>
+      @font-face {
+        font-family: Marcellus;
+        src: url("assets/webfonts/marcellus.woff2") format("woff2");
+        font-display: swap;
+      }
+
+      :root {
+        --wall: #495644;
+        --wall-deep: #202c26;
+        --maple: #f0dfbd;
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: grid;
+        grid-template-rows: minmax(20rem, 1fr) auto;
+        background: var(--wall);
+        color: var(--maple);
+        font: 1.0625rem/1.45 Marcellus, "Times New Roman", serif;
+      }
+
+      .stage {
+        position: relative;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      canvas,
+      .still {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      canvas {
+        display: block;
+        cursor: grab;
+        /* One finger turns the piece; pinch still zooms the page. */
+        touch-action: pinch-zoom;
+        opacity: 0;
+        transition: opacity 0.9s ease-out;
+      }
+
+      canvas:active {
+        cursor: grabbing;
+      }
+
+      .is-ready canvas {
+        opacity: 1;
+      }
+
+      .still {
+        object-fit: contain;
+        display: none;
+      }
+
+      .is-still .still {
+        display: block;
+      }
+
+      .is-still canvas,
+      .is-still .controls {
+        display: none;
+      }
+
+      footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 2.5rem;
+        padding: 0.875rem max(1.25rem, env(safe-area-inset-right)) max(0.875rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+        background: var(--wall-deep);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.375rem;
+        font-weight: 400;
+        line-height: 1.25;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      a {
+        color: inherit;
+        text-underline-offset: 0.2em;
+        display: inline-block;
+        padding-block: 0.25rem;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 2rem;
+        flex: 0 1 34rem;
+      }
+
+      .controls label {
+        flex: 1 1 11rem;
+        display: grid;
+      }
+
+      input[type="range"] {
+        width: 100%;
+        height: 1.75rem;
+        margin: 0;
+        accent-color: var(--maple);
+        cursor: pointer;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--maple);
+        outline-offset: 3px;
+      }
+
+      @media (max-width: 45rem) {
+        footer {
+          gap: 0.5rem 1rem;
+        }
+
+        .controls {
+          order: -1;
+          flex-basis: 100%;
+          flex-wrap: nowrap;
+          gap: 1.25rem;
+        }
+
+        .controls label {
+          flex-basis: 0;
+          min-width: 0;
+        }
+
+        h1 {
+          font-size: 1.125rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        canvas {
+          transition: none;
+        }
+      }
+    </style>
+    <noscript>
+      <style>
+        .still {
+          display: block;
+        }
+
+        canvas,
+        .controls {
+          display: none;
+        }
+      </style>
+    </noscript>
+  </head>
+
+  <body>
+    <main class="stage" id="stage">
+      <canvas id="scene" role="img"
+        aria-label="A nativity cut from eight layers of wood. Mary kneels and Joseph stands beside the manger in an open stable, with an ox and a donkey behind them. Shepherds and sheep are on the left, three kings with gifts on the right. Bethlehem, palms and a long-tailed star are behind. The base is carved with the words Glory to God in the highest."></canvas>
+      <img class="still" src="images/nativity.jpg" loading="lazy" width="1240" height="1240"
+        alt="A nativity cut from eight layers of wood, with the Holy Family in an open stable, shepherds on the left and three kings on the right." />
+    </main>
+
+    <footer>
+      <h1>A Nativity in Eight Layers</h1>
+      <div class="controls">
+        <label>Turn it
+          <input type="range" id="turn" min="-50" max="50" value="0" step="1" aria-valuetext="Facing forward" />
+        </label>
+        <label>Take it apart
+          <input type="range" id="spread" min="0" max="100" value="0" step="1" aria-valuetext="Stacked" />
+        </label>
+      </div>
+      <p><a href="./">Back to the card</a></p>
+    </footer>
+
+    <script type="module">
+      const stage = document.getElementById("stage");
+      const canvas = document.getElementById("scene");
+      const turn = document.getElementById("turn");
+      const spread = document.getElementById("spread");
+      const calm = matchMedia("(prefers-reduced-motion: reduce)");
+      const DEG = Math.PI / 180;
+
+      try {
+        const { createNativity } = await import("./assets/js/nativity/scene.js");
+        // Start slightly apart, then let the sheets settle into the stack once.
+        const view = await createNativity(canvas, {
+          onReady: (api) => api.set(
+            calm.matches ? { yaw: 0, pitch: 0, spread: 0 } : { yaw: -0.5, pitch: 0.12, spread: 0.45 },
+            { instant: true }
+          ),
+        });
+        document.body.classList.add("is-ready");
+        if (!calm.matches) setTimeout(() => {
+          if (!touched) view.set({ yaw: 0, pitch: 0, spread: 0 });
+        }, 500);
+
+        let touched = false;
+        const move = (next) => {
+          touched = true;
+          view.set(next, { instant: calm.matches });
+          const { yaw, spread: s } = view.goal;
+          const deg = Math.round(yaw / DEG);
+          const pct = Math.round(s * 100);
+          turn.value = deg;
+          spread.value = pct;
+          turn.setAttribute("aria-valuetext",
+            deg ? `${Math.abs(deg)} degrees to the ${deg > 0 ? "right" : "left"}` : "Facing forward");
+          spread.setAttribute("aria-valuetext", pct ? `${pct} percent apart` : "Stacked");
+        };
+
+        turn.addEventListener("input", () => move({ yaw: turn.value * DEG }));
+        spread.addEventListener("input", () => {
+          const s = spread.value / 100;
+          // Head-on, separated layers look the same as stacked ones, so step
+          // to the side the first time unless the visitor has already turned it.
+          move(!turned ? { spread: s, yaw: -s * 34 * DEG, pitch: s * 0.14 } : { spread: s });
+        });
+        let turned = false;
+        turn.addEventListener("input", () => { turned = true; });
+
+        let grip = null;
+        canvas.addEventListener("pointerdown", (e) => {
+          if (e.button || !e.isPrimary) return;
+          const { yaw, pitch } = view.goal;
+          grip = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw, pitch };
+          canvas.setPointerCapture(e.pointerId);
+        });
+        canvas.addEventListener("pointermove", (e) => {
+          if (!grip || e.pointerId !== grip.id) return;
+          turned = true;
+          const k = 1.9 / Math.min(canvas.clientWidth, 700);
+          move({ yaw: grip.yaw - (e.clientX - grip.x) * k, pitch: grip.pitch + (e.clientY - grip.y) * k });
+        });
+        const release = () => { grip = null; };
+        canvas.addEventListener("pointerup", release);
+        canvas.addEventListener("pointercancel", release);
+      } catch (error) {
+        console.warn("Showing a picture of the nativity instead:", error);
+        document.body.classList.add("is-still");
+      }
+    </script>
+  </body>
+
+</html>
