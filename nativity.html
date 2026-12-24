@@ -85,6 +85,10 @@
         display: none;
       }
 
+      .is-still {
+        --wall: #3a2e10; /* the lamplit wall in the picture */
+      }
+
       .is-still .still {
         display: block;
       }
@@ -216,6 +220,47 @@
         display: grid;
       }
 
+      .controls .switch {
+        flex: 0 0 auto;
+        justify-items: start;
+        cursor: pointer;
+      }
+
+      .switch input {
+        appearance: none;
+        width: 2.75rem;
+        height: 1.5rem;
+        margin: 0.125rem 0;
+        border: 2px solid var(--maple);
+        border-radius: 1rem;
+        cursor: pointer;
+      }
+
+      .switch input::before {
+        content: "";
+        display: block;
+        width: 1rem;
+        height: 1rem;
+        margin: 0.125rem;
+        border-radius: 50%;
+        background: var(--maple);
+        transition: translate 0.2s ease-out;
+      }
+
+      .switch input:checked {
+        background: #a8641c;
+      }
+
+      .switch input:checked::before {
+        translate: 1.25rem 0;
+      }
+
+      @media (forced-colors: active) {
+        .switch input::before {
+          background: ButtonText;
+        }
+      }
+
       input[type="range"] {
         width: 100%;
         height: 1.75rem;
@@ -241,7 +286,7 @@
           gap: 1.25rem;
         }
 
-        .controls label {
+        .controls label:not(.switch) {
           flex-basis: 0;
           min-width: 0;
         }
@@ -257,7 +302,8 @@
       }
 
       @media (prefers-reduced-motion: reduce) {
-        canvas {
+        canvas,
+        .switch input::before {
           transition: none;
         }
       }
@@ -289,10 +335,13 @@
       <h1>A Nativity in Eight Layers</h1>
       <div class="controls">
         <label>Turn it
-          <input type="range" id="turn" min="-50" max="50" value="0" step="1" aria-valuetext="Facing forward" />
+          <input type="range" id="turn" min="-50" max="50" value="0" step="1" autocomplete="off" aria-valuetext="Facing forward" />
         </label>
         <label>Take it apart
-          <input type="range" id="spread" min="0" max="100" value="0" step="1" aria-valuetext="Stacked" />
+          <input type="range" id="spread" min="0" max="100" value="0" step="1" autocomplete="off" aria-valuetext="Stacked" />
+        </label>
+        <label class="switch">Backlight
+          <input type="checkbox" role="switch" id="light" autocomplete="off" checked />
         </label>
       </div>
       <div class="links">
@@ -336,22 +385,26 @@
       const canvas = document.getElementById("scene");
       const turn = document.getElementById("turn");
       const spread = document.getElementById("spread");
+      const light = document.getElementById("light");
       const calm = matchMedia("(prefers-reduced-motion: reduce)");
       const DEG = Math.PI / 180;
 
       try {
         const { createNativity } = await import("./assets/js/nativity/scene.js");
-        // Start slightly apart, then let the sheets settle into the stack once.
+        // Start slightly apart in daylight. The sheets settle into the stack,
+        // then the lights come up.
         const view = createNativity(canvas, {
           onReady: (api) => api.set(
-            calm.matches ? { yaw: 0, pitch: 0, spread: 0 } : { yaw: -0.5, pitch: 0.12, spread: 0.45 },
+            calm.matches ? { yaw: 0, pitch: 0, spread: 0, lit: 1 } : { yaw: -0.5, pitch: 0.12, spread: 0.45, lit: 0 },
             { instant: true }
           ),
         });
         document.body.classList.add("is-ready");
         if (!calm.matches) setTimeout(() => {
           if (!touched) view.set({ yaw: 0, pitch: 0, spread: 0 });
+          setTimeout(() => view.set({ lit: light.checked }), 900);
         }, 500);
+        light.addEventListener("change", () => view.set({ lit: light.checked }, { instant: calm.matches }));
 
         let touched = false;
         const move = (next) => {

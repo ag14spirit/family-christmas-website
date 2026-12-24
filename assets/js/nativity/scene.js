@@ -5,6 +5,8 @@
   - Grain is computed from the position inside the board, so it runs through
     the cut edges the way it does in real timber. There are no image textures.
   - Grooves are drawn once into a small depth map per sheet and lit as V-cuts.
+  - The backlight is painted, not simulated: each sheet glows where the sheet in
+    front hides a light strip, using a blurred copy of that sheet's outline.
   - Frames are drawn only when something changes, so an idle page costs nothing.
 */
 
@@ -28,6 +30,9 @@ const WOODS = {
   walnut:     { base: "#604636", dark: "#463125", rings: 2.6, rough: 0.56 },
   darkWalnut: { base: "#46332a", dark: "#31231c", rings: 2.4, rough: 0.52 },
 };
+
+// How strongly the hidden lights reach each sheet, back to front.
+const GLOW = [2.6, 1.35, 0.9, 0.6, 0.3, 0.62, 0.08, 0];
 
 /* ---------- geometry ---------- */
 
@@ -127,8 +132,9 @@ function grooveMap(layer) {
   return dataTexture(out, MAP_W, MAP_H);
 }
 
-// Soft shade that the sheet in front leaves on this one while they touch.
-function contactMap(layerInFront) {
+// Blurred outline of the sheet in front. A tight blur is the shade it leaves
+// while they touch; a wide one is where light hidden behind it spills out.
+function contactMap(layerInFront, radius) {
   const canvas = document.createElement("canvas");
   canvas.width = AO_W;
   canvas.height = AO_H;
@@ -163,8 +169,8 @@ function contactMap(layerInFront) {
     return out;
   };
   for (let pass = 0; pass < 3; pass++) {
-    a = blur(a, 1, AO_W, AO_W, AO_H, 2);
-    a = blur(a, AO_W, AO_H, 1, AO_W, 2);
+    a = blur(a, 1, AO_W, AO_W, AO_H, radius);
+    a = blur(a, AO_W, AO_H, 1, AO_W, radius);
   }
   return dataTexture(Uint8Array.from(a), AO_W, AO_H);
 }
@@ -173,8 +179,8 @@ function contactMap(layerInFront) {
 
 const GLSL_WOOD = /* glsl */ `
   uniform vec3 uBase, uDark;
-  uniform float uSeed, uRings, uGrain, uContact, uHasContact, uGlow, uInlay;
-  uniform sampler2D uGroove, uContactMap;
+  uniform float uSeed, uRings, uGrain, uContact, uHasContact, uGlow, uInlay, uLit, uIsBacking;
+  uniform sampler2D uGroove, uContactMap, uSpillMap;
   varying vec3 vBoard;
   varying vec3 vFace;
 
@@ -228,10 +234,13 @@ function woodMaterial(layer, index, front) {
     uRings: { value: wood.rings },
     uGrain: { value: layer.grain },
     uGroove: { value: grooveMap(layer) },
-    uContactMap: { value: front ? contactMap(front) : null },
+    uContactMap: { value: front ? contactMap(front, 2) : null },
+    uSpillMap: { value: front ? contactMap(front, 24) : null },
     uHasContact: { value: front ? 1 : 0 },
     uContact: { value: 1 },
-    uGlow: { value: index === 0 ? 1 : 0 },
+    uGlow: { value: GLOW[index] },
+    uIsBacking: { value: index === 0 ? 1 : 0 },
+    uLit: { value: 0 },
     uInlay: { value: layer.inscription.length ? 1 : 0 },
   };
   const material = new THREE.MeshStandardMaterial({ roughness: wood.rough, metalness: 0 });
@@ -262,7 +271,7 @@ function woodMaterial(layer, index, front) {
 
         if (uHasContact > 0.5) {
           float shade = texture2D(uContactMap, boardUv()).r;
-          wood *= 1.0 - 0.5 * shade * uContact * isFace;
+          wood *= 1.0 - 0.5 * shade * uContact * isFace * (1.0 - 0.75 * uLit);
         }
         diffuseColor.rgb = wood;
       `)
@@ -282,8 +291,20 @@ function woodMaterial(layer, index, front) {
       `)
       .replace("#include <emissivemap_fragment>", /* glsl */ `
         // The backing sheet catches a little warmth behind the star.
-        totalEmissiveRadiance += uGlow * vec3(1.0, 0.72, 0.38) * 0.75
-          * exp(-dot(vBoard.xy - vec2(0.0, 3.07), vBoard.xy - vec2(0.0, 3.07)) * 0.35);
+        vec2 fromStar = vBoard.xy - vec2(0.0, 3.07);
+        float nearStar = exp(-dot(fromStar, fromStar) * 0.35);
+        totalEmissiveRadiance += uIsBacking * vec3(1.0, 0.72, 0.38) * 0.75 * nearStar;
+
+        // Backlight: strongest beside the hidden strips, softer in the open.
+        const vec3 LAMP = vec3(1.0, 0.56, 0.2);
+        float spill = uHasContact > 0.5 ? texture2D(uSpillMap, boardUv()).r : 0.0;
+        spill = 0.42 + 1.35 * pow(spill, 0.85) * mix(0.55, 1.0, uContact);
+        spill += nearStar * 0.45 * (1.0 - uIsBacking);
+        vec3 lit = LAMP * diffuseColor.rgb * uGlow * spill * isFace;
+        // Cut edges catch the light from behind; the lettering lets it through.
+        lit += LAMP * diffuseColor.rgb * edge * (0.12 + 0.5 * uGlow);
+        lit += LAMP * uInlay * smoothstep(0.12, 0.45, groove) * 0.55;
+        totalEmissiveRadiance += lit * uLit;
       `)
       .replace("void main() {", "uniform mat3 normalMatrixF;\nvoid main() {");
     shader.uniforms.normalMatrixF = uniforms.normalMatrixF;
@@ -308,8 +329,25 @@ export function createNativity(canvas, { onReady } = {}) {
 
   const wall = new THREE.Mesh(
     new THREE.PlaneGeometry(120, 80),
-    new THREE.MeshStandardMaterial({ color: "#5a6b61", roughness: 0.95 })
+    new THREE.MeshStandardMaterial({ color: "#5a6b61", roughness: 0.95, dithering: true })
   );
+  // Light leaking out around the back of the piece.
+  const wallLit = { value: 0 };
+  wall.material.onBeforeCompile = (shader) => {
+    shader.uniforms.uLit = wallLit;
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec2 vWall;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWall = position.xy;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec2 vWall;\nuniform float uLit;")
+      .replace("#include <emissivemap_fragment>", /* glsl */ `
+        vec2 q = abs(vWall - vec2(0.0, -2.75)) - vec2(5.5, 3.0);
+        float box = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+        float away = max(0.0, vWall.y > 0.25 ? length(vWall - vec2(0.0, 0.25)) - 5.5 : box);
+        totalEmissiveRadiance += uLit * vec3(1.0, 0.56, 0.2)
+          * (0.36 * exp(-away * 1.5) + 0.05 * exp(-away * 0.34));
+      `);
+  };
   wall.position.z = -0.02;
   wall.receiveShadow = true;
   scene.add(wall);
@@ -326,7 +364,9 @@ export function createNativity(canvas, { onReady } = {}) {
   scene.add(key);
   const fill = new THREE.DirectionalLight("#dfe8ff", 0.45);
   fill.position.set(9, 2, 10);
-  scene.add(fill, new THREE.HemisphereLight("#fff6ea", "#857566", 1.5));
+  const sky = new THREE.HemisphereLight("#fff6ea", "#857566", 1.5);
+  scene.add(fill, sky);
+  const ROOM = [[key, 2.5, 0.42], [fill, 0.45, 0.16], [sky, 1.5, 0.3]]; // [light, day, evening]
 
   const sheets = LAYERS.map((layer, i) => {
     const group = new THREE.Group();
@@ -342,7 +382,7 @@ export function createNativity(canvas, { onReady } = {}) {
   });
 
   /* view state: "goal" is where the visitor asked to be, "now" eases to it */
-  const goal = { yaw: 0, pitch: 0, spread: 0 };
+  const goal = { yaw: 0, pitch: 0, spread: 0, lit: 0 };
   const now = { ...goal };
   const LIMIT = { yaw: 0.95, pitch: 0.42 };
   let frame = 0, last = 0, stackedAt = -1;
@@ -355,6 +395,15 @@ export function createNativity(canvas, { onReady } = {}) {
       sheet.userData.uniforms.uContact.value = Math.max(0, 1 - now.spread * 7);
     });
     renderer.shadowMap.needsUpdate = true;
+  }
+
+  const DAY = new THREE.Color("#fff6ea"), EVENING = new THREE.Color("#ffd29a");
+  function light() {
+    const t = now.lit * now.lit * (3 - 2 * now.lit);
+    for (const [lamp, day, evening] of ROOM) lamp.intensity = day + (evening - day) * t;
+    sky.color.copy(DAY).lerp(EVENING, t);
+    for (const sheet of sheets) sheet.userData.uniforms.uLit.value = t;
+    wallLit.value = t;
   }
 
   function aim() {
@@ -385,11 +434,12 @@ export function createNativity(canvas, { onReady } = {}) {
       const gap = goal[k] - now[k];
       if (Math.abs(gap) < 0.0004) now[k] = goal[k];
       else {
-        now[k] += gap * (1 - Math.exp(-dt * (k === "spread" ? 4.2 : 9)));
+        now[k] += gap * (1 - Math.exp(-dt * (k === "spread" ? 4.2 : k === "lit" ? 2.6 : 9)));
         moving = true;
       }
     }
     layout();
+    light();
     aim();
     renderer.render(scene, camera);
     last = moving ? time : 0;
@@ -406,6 +456,7 @@ export function createNativity(canvas, { onReady } = {}) {
     camera.updateProjectionMatrix();
     // Draw in the same task, or the cleared canvas shows for a frame.
     layout();
+    light();
     aim();
     renderer.render(scene, camera);
   }
@@ -423,6 +474,7 @@ export function createNativity(canvas, { onReady } = {}) {
       if ("yaw" in next) goal.yaw = clamp(next.yaw, LIMIT.yaw);
       if ("pitch" in next) goal.pitch = clamp(next.pitch, LIMIT.pitch);
       if ("spread" in next) goal.spread = Math.max(0, Math.min(1, next.spread));
+      if ("lit" in next) goal.lit = next.lit ? 1 : 0;
       if (instant) Object.assign(now, goal);
       request();
     },

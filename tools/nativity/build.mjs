@@ -349,7 +349,7 @@ function pdf(file) {
   doc.addPage();
   doc.font("m").fillColor("#222").fontSize(28).text("A Nativity in Eight Layers", 60, 54);
   doc.fontSize(14).text("Print it, cut it out, and stack it up.", 60, 92);
-  doc.image(path.join(ROOT, "images/nativity.jpg"), 60, 126, { width: 250 });
+  doc.image(path.join(ROOT, "tools/nativity/cover.jpg"), 60, 126, { width: 250 });
   doc.fontSize(14).text("You need", 334, 126);
   doc.fontSize(12).text(
     ["Heavy paper or card stock", "Scissors", "A craft knife, for a grown-up", "Glue stick, or foam tape for more depth", "Crayons, if you like"].join("\n"),
