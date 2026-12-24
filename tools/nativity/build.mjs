@@ -105,9 +105,15 @@ function simplify(loop, tolerance) {
   return loop.filter((_, i) => keep.has(i));
 }
 
+const lineLength = (pts) =>
+  pts.reduce((s, q, i) => (i ? s + Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]) : 0), 0);
+
+// Trim lines to the wood. Scraps left by the trim are dropped, but a mark that
+// was drawn short, like an eye, is kept.
 function clipLines(lines, paths, shortest = 8) {
   const out = [];
   for (const { pts, w } of lines) {
+    const least = Math.min(shortest, lineLength(pts) * 0.7);
     const c = new C.Clipper();
     c.AddPath(toInt(pts), C.PolyType.ptSubject, false);
     c.AddPaths(paths, C.PolyType.ptClip, true);
@@ -115,8 +121,7 @@ function clipLines(lines, paths, shortest = 8) {
     c.Execute(C.ClipType.ctIntersection, tree, NZ, NZ);
     for (const p of C.Clipper.OpenPathsFromPolyTree(tree)) {
       const loop = fromInt(p);
-      const length = loop.reduce((s, q, i) => (i ? s + Math.hypot(q[0] - loop[i - 1][0], q[1] - loop[i - 1][1]) : 0), 0);
-      if (length > shortest) out.push({ pts: loop, w: +w.toFixed(1) });
+      if (lineLength(loop) > least) out.push({ pts: loop, w: +w.toFixed(1) });
     }
   }
   return out;
