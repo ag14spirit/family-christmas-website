@@ -1,5 +1,5 @@
 /*
-  Turns the cutting patterns in art.js into a stack of solid wood sheets.
+  Turns the outlines in layers.js (made from art.js) into a stack of solid wood sheets.
 
   - Each sheet is extruded to a real thickness and stacked face to face.
   - Grain is computed from the position inside the board, so it runs through
@@ -9,7 +9,7 @@
 */
 
 import * as THREE from "./three.min.js";
-import { BOARD, LAYERS } from "./art.js";
+import { BOARD, LAYERS } from "./layers.js";
 
 const UNIT = 100; // board units per world unit
 const W = BOARD.w / UNIT, H = BOARD.h / UNIT;
@@ -82,20 +82,22 @@ function grooveMap(layer) {
   ctx.lineCap = ctx.lineJoin = "round";
   const grey = (v) => `rgb(${v},${v},${v})`;
 
-  if (layer.inscription) {
+  if (layer.inscription.length) {
     // Fill at full depth, then walk the outline from wide to narrow so depth
     // falls to nothing at the letter's edge: the profile a V-bit leaves.
-    ctx.font = "46px Marcellus, 'Times New Roman', serif";
-    if ("letterSpacing" in ctx) ctx.letterSpacing = "5px";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "alphabetic";
+    ctx.beginPath();
+    for (const { outer, holes } of layer.inscription)
+      for (const loop of [outer, ...holes]) {
+        trace(ctx, loop);
+        ctx.closePath();
+      }
     ctx.fillStyle = grey(255);
-    ctx.fillText(layer.inscription, BOARD.w / 2, 1108);
+    ctx.fill("evenodd");
     ctx.globalCompositeOperation = "source-atop";
     for (let d = 3; d > 0; d -= 0.4) {
       ctx.lineWidth = d * 2;
       ctx.strokeStyle = grey(Math.round(255 * (d / 3.4)));
-      ctx.strokeText(layer.inscription, BOARD.w / 2, 1108);
+      ctx.stroke();
     }
     ctx.globalCompositeOperation = "source-over";
   }
@@ -230,7 +232,7 @@ function woodMaterial(layer, index, front) {
     uHasContact: { value: front ? 1 : 0 },
     uContact: { value: 1 },
     uGlow: { value: index === 0 ? 1 : 0 },
-    uInlay: { value: layer.inscription ? 1 : 0 },
+    uInlay: { value: layer.inscription.length ? 1 : 0 },
   };
   const material = new THREE.MeshStandardMaterial({ roughness: wood.rough, metalness: 0 });
   material.onBeforeCompile = (shader) => {
@@ -293,12 +295,7 @@ function woodMaterial(layer, index, front) {
 
 /* ---------- scene ---------- */
 
-export async function createNativity(canvas, { onReady } = {}) {
-  // The inscription is carved from this font, so it has to be here first.
-  try {
-    await document.fonts.load("46px Marcellus", "GLORY");
-  } catch { /* falls back to a system serif */ }
-
+export function createNativity(canvas, { onReady } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
@@ -334,13 +331,11 @@ export async function createNativity(canvas, { onReady } = {}) {
   const sheets = LAYERS.map((layer, i) => {
     const group = new THREE.Group();
     const material = woodMaterial(layer, i, LAYERS[i + 1]);
-    layer.cuts.forEach((piece, n) => {
+    for (const piece of layer.cuts) {
       const mesh = new THREE.Mesh(solid(piece), material);
-      // A hair of offset so overlapping parts of one sheet don't flicker.
-      mesh.position.z = n * 0.0004;
       mesh.castShadow = mesh.receiveShadow = true;
       group.add(mesh);
-    });
+    }
     group.userData.uniforms = material.userData.uniforms;
     scene.add(group);
     return group;

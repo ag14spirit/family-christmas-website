@@ -1,5 +1,9 @@
 /*
-  Cutting patterns for the layered nativity.
+  Cutting patterns for the layered nativity. This is the file to edit.
+
+  After a change, run the build in tools/nativity. It merges each sheet into
+  one clean outline (layers.js, which the page loads) and rewrites the
+  downloads, so the page, the paper, and the files for machines all match.
 
   Plain geometry, no 3D library. Everything is drawn on a 1100 x 1150 board
   with y pointing down, like an SVG. Each layer is one sheet of wood:
@@ -144,10 +148,12 @@ function star(x, y, { up, side, down, diagonal, waist }) {
 function spark(x, y, r) {
   return Array.from({ length: 8 }, (_, i) => {
     const a = -Math.PI / 2 + (i * Math.PI) / 4;
-    const d = i % 2 ? r * 0.3 : r;
+    const d = i % 2 ? r * 0.46 : r;
     return [x + Math.cos(a) * d, y + Math.sin(a) * d];
   });
 }
+
+const drill = (x, y) => ring(x, y, 5, 5, 20);
 
 /* ---------- figures: feet at 0,0 and facing right ---------- */
 
@@ -173,7 +179,7 @@ const joseph = {
          -13,-285 6,-293 24,-286 31,-270 35,-257 33,-240 27,-226 19,-217!
          30,-203 37,-182 56,-168 72,-170 80,-160 72,-149 54,-145 40,-137
          43,-90 49,-40 52,8!`),
-    box(67, -262, 75, 8),
+    box(65, -262, 77, 8),
   ],
   grooves: [
     groove("12,-292 15,-272 5,-252 1,-236 -18,-228", 5),
@@ -193,11 +199,11 @@ const manger = {
     cut("-54,8! -39,8! -27,-26! -44,-26!"),
     cut("54,8! 39,8! 27,-26! 44,-26!"),
     cut(`-66,-58! -76,-72! -62,-70! -64,-84! -48,-76! -30,-82! 40,-82! 52,-88! 54,-76!
-         72,-80! 64,-68! 74,-64! 66,-58!`),
+         70,-79! 63,-68! 69,-62! 66,-58!`),
     // the child, wrapped, with a cut-out halo
     cut("-20,-72 -14,-94 6,-101 30,-96 50,-86 55,-76 46,-68 10,-66"),
     { outer: ring(HEAD[0], HEAD[1], 14, 15, 28), holes: [] },
-    { outer: ring(HEAD[0], HEAD[1], 29), holes: [ring(HEAD[0], HEAD[1], 21.5).reverse()] },
+    { outer: ring(HEAD[0], HEAD[1], 32), holes: [ring(HEAD[0], HEAD[1], 22).reverse()] },
     box(-26, -84, -18, -70),
   ],
   grooves: [
@@ -217,8 +223,8 @@ const shepherd = {
          31,-206 38,-184 56,-172 70,-174 78,-164 70,-152 52,-148 40,-140
          43,-90 47,-46 44,-40! 40,-36! 42,8!`),
     // crook
-    cut(`65,8! 65,-270 62,-296 74,-318 94,-314 102,-296 96,-280! 89,-284! 93,-296
-         88,-306 77,-307 72,-294 74,-268 74,8!`),
+    cut(`63,8! 63,-262 60,-292 70,-320 94,-330 116,-318 121,-294 114,-274! 102,-278! 107,-294
+         103,-309 92,-316 80,-309 74,-292 75,-262 75,8!`),
   ],
   grooves: [
     groove("-23,-270 0,-276 28,-274", 5),
@@ -260,7 +266,7 @@ const casket = (x, y) => ({
 const kingStanding = {
   cuts: [
     cut(`-58,8! -54,-80 -48,-160 -44,-205 -34,-230 -18,-242 -17,-254 -20,-268
-         -18,-286! -24,-318! -11,-303! -4,-326! 6,-305! 18,-328! 20,-304! 35,-316!
+         -18,-286! -28,-322! -8,-304! 6,-332! 18,-304! 39,-320!
          30,-285! 34,-271 32,-252 26,-236 18,-224! 31,-210 39,-192 56,-182 78,-184
          84,-174 74,-162 52,-156 41,-146 46,-80 57,8!`),
     ...casket(68, -180).cuts,
@@ -301,7 +307,7 @@ const kingTurban = {
 const kingKneeling = {
   cuts: [
     cut(`-84,8! -74,-20 -56,-70 -44,-120 -34,-148 -18,-162 -17,-172 -20,-186
-         -18,-203! -24,-233! -11,-219! -4,-241! 6,-221! 17,-243! 19,-220! 34,-231!
+         -18,-203! -28,-238! -8,-220! 5,-248! 17,-220! 38,-236!
          29,-202! 33,-188 31,-171 25,-156 17,-145! 30,-134 54,-124 74,-126 80,-116
          70,-104 48,-98 40,-90 60,-80 70,-62 66,-34 74,-10 76,8!`),
     ...casket(64, -122).cuts,
@@ -331,10 +337,8 @@ function fleece(cx, cy, rx, ry, bumps) {
 const sheep = {
   cuts: [
     { outer: fleece(0, -48, 42, 26, 12), holes: [] },
-    box(-30, -30, -21, 8),
-    box(-14, -30, -5, 8),
-    box(12, -30, 21, 8),
-    box(26, -30, 35, 8),
+    box(-29, -30, -15, 8),
+    box(14, -30, 28, 8),
     cut("30,-66 38,-82 52,-84 64,-74 72,-60 66,-52 54,-54 42,-50 34,-54"),
     cut("40,-76 28,-82 20,-76 28,-70 40,-70"),
   ],
@@ -349,7 +353,7 @@ const sheep = {
 
 const sheepGrazing = {
   cuts: [
-    ...sheep.cuts.slice(0, 5),
+    ...sheep.cuts.slice(0, 3),
     cut("30,-58 44,-50 54,-34 60,-16 54,-6 44,-10 38,-24 28,-36"),
     cut("42,-46 52,-54 60,-48 54,-41 46,-40"),
   ],
@@ -362,11 +366,11 @@ function palm(height, lean = 0) {
   const t = -height, x = lean;
   const frond = (dx, dy, sag) => {
     const mx = x + dx * 0.55, my = t + dy - sag;
-    return cut(`${x},${t + 5}! ${mx},${my} ${x + dx},${t + dy + sag}! ${mx - dx * 0.04},${my + 17} ${x},${t + 9}!`);
+    return cut(`${x},${t + 5}! ${mx},${my} ${x + dx},${t + dy + sag}! ${mx - dx * 0.04},${my + 21} ${x},${t + 11}!`);
   };
   return {
     cuts: [
-      cut(`-9,10! ${x * 0.4 - 5},${t * 0.5} ${x - 4},${t}! ${x + 4},${t}! ${x * 0.4 + 5},${t * 0.5} 9,10!`),
+      cut(`-11,10! ${x * 0.4 - 7},${t * 0.5} ${x - 6},${t}! ${x + 6},${t}! ${x * 0.4 + 7},${t * 0.5} 11,10!`),
       frond(-62, 0, 20), frond(62, 0, 20),
       frond(-50, -30, 12), frond(50, -30, 12),
       frond(-40, 34, 20), frond(40, 34, 20),
@@ -403,10 +407,10 @@ function tuft(x, y, s = 1) {
   const at = (px, py) => `${x + px * s},${y + py * s}!`;
   const blade = (a, b, tx, ty) => {
     const mx = x + (a + tx) * 0.5 * s, my = y + ty * 0.62 * s;
-    return cut(`${at(a, 14)} ${mx},${my} ${at(tx, ty)} ${mx + 5 * s},${my + 3 * s} ${at(b, 14)}`);
+    return cut(`${at(a, 14)} ${mx - 7 * s},${my} ${at(tx, ty)} ${mx + 7 * s},${my + 3 * s} ${at(b, 14)}`);
   };
   return {
-    cuts: [blade(-14, -5, -30, -34), blade(-8, 2, -10, -52), blade(-1, 8, 13, -44), blade(5, 14, 34, -26)],
+    cuts: [blade(-24, -4, -42, -40), blade(-10, 10, -2, -66), blade(4, 24, 40, -46)],
     grooves: [],
   };
 }
@@ -478,6 +482,9 @@ const donkey = {
   ],
 };
 
+// A fuller star for the paper version, easier to cut with scissors.
+export const PAPER_STAR = star(CX, 272, { up: 140, side: 128, down: 250, diagonal: 92, waist: 56 });
+
 /* ---------- the stack, back to front ---------- */
 
 export const LAYERS = [
@@ -486,10 +493,10 @@ export const LAYERS = [
   layer("Star", { wood: "ash", grain: 0 }, {
     outer: OUTLINE,
     holes: [
-      star(CX, 268, { up: 116, side: 98, down: 226, diagonal: 54, waist: 24 }),
-      spark(392, 190, 13), spark(712, 196, 11), spark(300, 318, 11), spark(806, 320, 14),
-      spark(470, 158, 8), spark(632, 166, 9), spark(404, 398, 9), spark(690, 404, 9),
-      spark(746, 268, 7), spark(372, 262, 7),
+      star(CX, 268, { up: 128, side: 112, down: 268, diagonal: 66, waist: 33 }),
+      spark(396, 196, 21), spark(706, 204, 18), spark(306, 330, 18), spark(796, 326, 22),
+      spark(420, 412, 17), spark(684, 420, 18),
+      drill(476, 160), drill(628, 164), drill(752, 272), drill(362, 262), drill(446, 318), drill(652, 330),
     ],
   }),
 
@@ -512,8 +519,8 @@ export const LAYERS = [
   layer("Hills", { wood: "cherry", grain: 0 },
     sheet(106, "106,716 190,700 290,716 400,752 550,730 700,752 820,722 920,700 994,712"),
     place(palm(170, 14), 158, 712, 0.95),
-    place(palm(196, -16), 948, 708, 0.95),
-    place(palm(130, 12), 890, 708, 0.8),
+    place(palm(196, -16), 938, 708, 0.95),
+    place(palm(130, 12), 880, 708, 0.8),
     ...rays,
     groove("112,760 180,738 240,746 290,770", 4),
     groove("990,752 930,734 860,742 812,764", 4)
@@ -530,7 +537,7 @@ export const LAYERS = [
     sheet(60, "60,948 160,936 300,950 550,956 800,950 940,936 1040,948"),
     place(mary, 398, 952, 1.02),
     place(manger, 546, 954, 1.05),
-    place(joseph, 702, 952, 0.98, true),
+    place(joseph, 713, 952, 0.98, true),
     place(boy, 240, 944, 0.98),
     place(kingTurban, 906, 944, 0.92, true)
   ),
@@ -546,6 +553,6 @@ export const LAYERS = [
 
   layer("Frame", { wood: "darkWalnut", grain: 1, inscription: "GLORY TO GOD IN THE HIGHEST" },
     sheet(24, "24,1032 180,1020 380,1034 550,1040 720,1034 920,1020 1076,1032"),
-    tuft(74, 1022), tuft(436, 1036, 0.75), tuft(690, 1036, 0.8), tuft(1022, 1024)
+    tuft(80, 1022), tuft(436, 1036, 0.8), tuft(700, 1036, 0.9), tuft(1018, 1024)
   ),
 ];

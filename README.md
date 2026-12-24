@@ -97,10 +97,22 @@ The `theme` value becomes a CSS body class (`theme-christmas`, `theme-baby-girl`
 
 `nativity.html` is a hidden page: click the tree emblem at the top of any card to find it. It shows a nativity cut from eight stacked sheets of wood that visitors can turn and take apart.
 
-- `assets/js/nativity/art.js` holds the cutting patterns. Edit points there to change a figure.
+- `assets/js/nativity/art.js` holds the cutting patterns. Edit points there to change a figure, then rebuild (below).
+- `assets/js/nativity/layers.js` holds the merged outlines the page draws. It is generated, so don't edit it.
 - `assets/js/nativity/scene.js` holds the wood colors, grain, lighting, and camera.
-- `assets/js/nativity/three.min.js` is a trimmed copy of [three.js](https://threejs.org) 0.188.0 (MIT). There is nothing to build.
+- `assets/js/nativity/three.min.js` is a trimmed copy of [three.js](https://threejs.org) 0.188.0 (MIT).
 - `images/nativity.jpg` is the link preview, and the picture shown when a browser can't draw 3D. Replace it if the scene changes.
+- `downloads/` holds what visitors get from "Make your own": a PDF for paper, STL files for 3D printers, and SVG and DXF files for CNC and laser cutters.
+
+Only a change to `art.js` needs a build. It merges each sheet into one connected outline, rounds inside corners for a 1/16 in bit, and rewrites the downloads:
+
+```bash
+cd tools/nativity
+npm install
+npm run build
+```
+
+The build stops with an error if any part of a sheet has come loose from the rest.
 
 ## Photo Privacy
 
