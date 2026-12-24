@@ -84,7 +84,7 @@ function ring(cx, cy, rx, ry = rx, steps = 40) {
 }
 
 // Move a figure drawn around (0,0) at its feet onto the board.
-function place(figure, x, y, scale = 1, flip = false) {
+export function place(figure, x, y, scale = 1, flip = false) {
   const map = ([px, py]) => [x + px * scale * (flip ? -1 : 1), y + py * scale];
   return {
     cuts: figure.cuts.map((c) => ({
@@ -391,7 +391,7 @@ function house(x0, y0, x1, y1, windows = []) {
   return h;
 }
 
-const cloud = {
+export const cloud = {
   cuts: [
     cut(`-160,34! -160,-40! -118,-52 -84,-34 -72,-46 -44,-56 -18,-40 -12,-20
          14,-28 38,-14 40,6 66,4 92,18! 60,26 10,30`),
@@ -416,7 +416,7 @@ function tuft(x, y, s = 1) {
 }
 
 // Light spreading from the manger, carved into the hillside behind it.
-const rays = Array.from({ length: 17 }, (_, i) => {
+export const rays = Array.from({ length: 17 }, (_, i) => {
   const a = Math.PI * (1.04 + (0.92 * i) / 16);
   const from = 62, to = i % 2 ? 178 : 250;
   const p = (r) => `${528 + Math.cos(a) * r},${855 + Math.sin(a) * r}!`;
@@ -432,7 +432,7 @@ const beam = (x0, y0, x1, y1, w) => {
   };
 };
 
-const stable = {
+export const stable = {
   cuts: [
     cut("550,500! 862,712! 846,738! 550,540! 254,738! 238,712!"),
     box(292, 690, 316, 970),
@@ -453,7 +453,7 @@ const stable = {
   ],
 };
 
-const ox = {
+export const ox = {
   cuts: [
     cut(`330,1010! 336,880 368,836 420,818 448,806 464,800 458,786 464,766! 474,784
          486,797 504,806 524,828 538,848 534,862 518,866 500,858 488,872 484,910 488,1010!`),
@@ -467,7 +467,7 @@ const ox = {
   ],
 };
 
-const donkey = {
+export const donkey = {
   cuts: [
     cut(`786,1010! 780,850 750,806 700,790 668,770 660,752 672,716! 652,734 644,752
          634,712! 626,738 628,762 612,786 588,818 578,836 584,850 602,852 624,838
