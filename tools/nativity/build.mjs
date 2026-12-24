@@ -18,7 +18,7 @@ import opentype from "opentype.js";
 import PDFDocument from "pdfkit";
 import Module from "manifold-3d";
 import { zipSync, strToU8 } from "fflate";
-import { BOARD, LAYERS, PAPER_STAR } from "../../assets/js/nativity/art.js";
+import { BOARD, LAYERS, PAPER_STAR, cloud, donkey, ox, place, rays, stable } from "../../assets/js/nativity/art.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ROOT, "downloads");
@@ -105,7 +105,7 @@ function simplify(loop, tolerance) {
   return loop.filter((_, i) => keep.has(i));
 }
 
-function clipLines(lines, paths) {
+function clipLines(lines, paths, shortest = 8) {
   const out = [];
   for (const { pts, w } of lines) {
     const c = new C.Clipper();
@@ -116,7 +116,7 @@ function clipLines(lines, paths) {
     for (const p of C.Clipper.OpenPathsFromPolyTree(tree)) {
       const loop = fromInt(p);
       const length = loop.reduce((s, q, i) => (i ? s + Math.hypot(q[0] - loop[i - 1][0], q[1] - loop[i - 1][1]) : 0), 0);
-      if (length > 8) out.push({ pts: loop, w: +w.toFixed(1) });
+      if (length > shortest) out.push({ pts: loop, w: +w.toFixed(1) });
     }
   }
   return out;
@@ -204,35 +204,70 @@ const wood = LAYERS.map((layer, i) => {
   };
 });
 
-// Paper: bolder shapes, wider rims, and no openings too fiddly for scissors.
-const arch = (inset) => {
-  const r = 550 - inset, pts = [];
-  for (let i = 0; i <= 96; i++) {
-    const a = Math.PI + (i / 96) * Math.PI;
-    pts.push([550 + Math.cos(a) * r, 550 + Math.sin(a) * r]);
-  }
-  return pts;
-};
 const board = raw[0];
-const RIM = { 6: 54, 7: 42 };
-const paper = LAYERS.map((layer, i) => {
-  let paths = raw[i];
-  if (RIM[i]) {
-    const opening = [wind(toInt([...arch(RIM[i]), [1100 - RIM[i], 1150], [RIM[i], 1150]]), true)];
-    paths = union(paths, subtract(board, opening));
-  }
-  paths = i === 1
-    ? cutterSafe(subtract(board, [wind(toInt(PAPER_STAR), true)]), 3)
-    : cutterSafe(dropThin(intersect(offset(paths, 3), board), 6), 6);
-  const shape = finish(paths, `${layer.name} (paper)`, 0.15);
-  const small = shape.holes.filter((h) => Math.abs(area([toInt(h)])) <= 1500 && Math.abs(area([toInt(h)])) > 150 && i !== 3);
-  shape.holes = shape.holes.filter((h) => Math.abs(area([toInt(h)])) > 1500);
-  // Little stars and windows become shapes to color in.
-  const drawn = [1, 2, 5].includes(i)
-    ? wood[i].cuts[0].holes.filter((h) => Math.abs(area([toInt(h)])) < 1500)
-    : small;
-  return { ...wood[i], cuts: [shape], drawn };
-});
+
+/* ---------- paper version ---------- */
+
+/*
+  Made for children with scissors. There is no arch around the layers and
+  nothing to cut out of the middle: every piece is one trip around the outside.
+  The drawing stays detailed, and the cut line runs around it with a margin,
+  like a sticker, so a wobbly cut still looks fine.
+*/
+const MARGIN = 9, SMOOTH = 13;
+const closed = (paths) => paths.map((p) => ({ pts: [...fromInt(p), fromInt(p)[0]], w: 3 }));
+
+// The ground of a sheet without its arch: the floor line, run out to both sides.
+function ground(sheet) {
+  const floor = sheet.holes[0].slice(97); // after the arch, right to left
+  return { outer: [[1100, floor[0][1]], ...floor, [0, floor[floor.length - 1][1]], [0, 1150], [1100, 1150]], holes: [] };
+}
+
+const page = [wind(toInt([[0, 0], [1100, 0], [1100, 1150], [0, 1150]]), true)];
+const outside = (paths) => pieces(paths).map((p) => p.outer);
+
+function paperLayer(name, color, tint, parts, grooves) {
+  const art = merge({ cuts: parts });
+  const line = outside(cutterSafe(intersect(offset(outside(art), MARGIN), page), SMOOTH));
+  const cut = finish(intersect(line, page), `${name} (paper)`, 0.2);
+  if (cut.holes.length) throw new Error(`${name} (paper): has an inside cut`);
+  // Draw the artwork's own outline, except where it runs along the page edge.
+  const inner = offset([wind(toInt(cut.outer), true)], -3);
+  const lines = clipLines([...closed(art), ...grooves], inner, 4);
+  return { name, color, tint, cut: cut.outer, lines };
+}
+
+const skyShape = [...LAYERS[0].cuts[0].outer.slice(0, 97), [1100, 1150], [0, 1150]];
+const skyInside = offset([wind(toInt(skyShape), true)], -3);
+const clouds = [place(cloud, 150, 470, 0.95), place(cloud, 958, 432, 0.9, true)];
+const paperSky = {
+  name: "Sky", color: "light blue", tint: "#b9cfe0", cut: skyShape,
+  lines: clipLines([
+    ...clouds.flatMap((c) => [...closed(merge(c)), ...c.grooves]),
+    ...LAYERS[1].cuts[0].holes.slice(1).map((h) => ({ pts: [...h, h[0]], w: 3 })),
+  ], skyInside),
+  target: PAPER_STAR,
+};
+
+// The stable is filled in, with light from the manger drawn on its back wall.
+// The donkey stands lower here, so his ears clear the beam.
+const animals = [place(ox, 10, -38), place(donkey, -6, 8)];
+const stableParts = [ground(LAYERS[4].cuts[0]), ...stable.cuts, ...animals.flatMap((a) => a.cuts)];
+const stableArt = merge({ cuts: stableParts });
+const backWall = subtract(
+  intersect(outside(stableArt), [wind(toInt([[318, 714], [782, 714], [782, 945], [318, 945]]), true)]), stableArt);
+
+const layerParts = (i, skip = 1) => [ground(LAYERS[i].cuts[0]), ...LAYERS[i].cuts.slice(skip)];
+const cloudCuts = 1 + 2; // the sheet itself, then two clouds that move to the sky
+const paper = [
+  paperSky,
+  paperLayer("Bethlehem", "tan", "#dcc398", layerParts(2, cloudCuts), []),
+  paperLayer("Hills", "light green", "#b5c08c", layerParts(3), LAYERS[3].grooves.filter((g) => !rays.includes(g))),
+  paperLayer("Stable", "light brown", "#bb8f66", stableParts, [...stable.grooves, ...animals.flatMap((a) => a.grooves), ...LAYERS[4].grooves.slice(-2), ...clipLines(rays, offset(backWall, -2))]),
+  paperLayer("Holy Family", "white", "#fbf5e6", layerParts(5), LAYERS[5].grooves),
+  paperLayer("Shepherds and Kings", "red or orange", "#cf8a63", layerParts(6), LAYERS[6].grooves),
+  { ...paperLayer("Grass", "dark green", "#8aa06a", layerParts(7), []), letters: wood[7].inscription, star: PAPER_STAR },
+];
 
 /* ---------- spacer ring for lights ---------- */
 
@@ -355,60 +390,75 @@ function stl(layer, THICK = 3) {
   return buf;
 }
 
-const PAPER_COLORS = ["yellow", "cream or light blue", "tan", "light brown", "brown", "white", "dark brown", "black or dark green"];
-
 function pdf(file) {
   const doc = new PDFDocument({
     size: "LETTER", margin: 0, autoFirstPage: false, lang: "en-US", displayTitle: true,
-    info: { Title: "A Nativity in Eight Layers: print and cut", Author: "McKenna Family", CreationDate: STAMP, ModDate: STAMP },
+    info: { Title: "A Nativity to Cut and Stack", Author: "McKenna Family", CreationDate: STAMP, ModDate: STAMP },
   });
   const stream = fs.createWriteStream(file);
   doc.pipe(stream);
   doc.registerFont("m", FONT);
-  const PW = 612, PH = 792, W = 527; // 186 mm wide: clear of the margins on Letter and A4
+  const PW = 612, W = 527; // 186 mm wide: clear of the margins on Letter and A4
 
+  const drawing = (layer, color, weight) => {
+    doc.strokeColor(color).lineWidth(weight);
+    for (const g of layer.lines) doc.path(d(g.pts, false)).stroke();
+    for (const c of layer.letters ?? []) doc.path(shapePath(c)).lineWidth(weight / 2).stroke();
+  };
+
+  // Cover: the finished stack in the suggested colors.
   doc.addPage();
-  doc.font("m").fillColor("#222").fontSize(28).text("A Nativity in Eight Layers", 60, 54);
-  doc.fontSize(14).text("Print it, cut it out, and stack it up.", 60, 92);
-  doc.image(path.join(ROOT, "tools/nativity/cover.jpg"), 60, 126, { width: 250 });
-  doc.fontSize(14).text("You need", 334, 126);
+  doc.font("m").fillColor("#222").fontSize(28).text("A Nativity to Cut and Stack", 60, 50);
+  doc.fontSize(14).text("Seven layers and a star. Scissors only.", 60, 88);
+  doc.save().translate(60, 124).scale(270 / BOARD.w).lineJoin("round").lineCap("round");
+  for (const layer of paper) {
+    doc.path(d(layer.cut)).fillOpacity(0.18).translate(5, 7).fill("#000").translate(-5, -7).fillOpacity(1);
+    doc.path(d(layer.cut)).fill(layer.tint);
+    drawing(layer, "#4a3a2c", 2.6);
+    if (layer.target) doc.path(d(layer.target)).fill("#f3cf54");
+  }
+  doc.restore();
+  doc.fillColor("#222").fontSize(14).text("You need", 360, 126);
   doc.fontSize(12).text(
-    ["Heavy paper or card stock", "Scissors", "A craft knife, for a grown-up", "Glue stick, or foam tape for more depth", "Crayons, if you like"].join("\n"),
-    334, 150, { width: 220, lineGap: 5 });
+    ["Paper, or thin card for a sturdier one", "Crayons or markers", "Scissors", "A glue stick"].join("\n"),
+    360, 150, { width: 200, lineGap: 5 });
+  doc.fontSize(14).text("Want it deeper?", 360, 262);
+  doc.fontSize(12).text("Put small pieces of foam tape or folded paper between the layers in place of glue.",
+    360, 286, { width: 196, lineGap: 3 });
   const steps = [
-    "Print pages 2 to 9. Any scale works, as long as every page uses the same one.",
-    "Color the pieces now, while they are flat. Or print each layer on colored paper. A color is suggested on every page.",
-    "Cut around the heavy outside line.",
-    "Cut away the gray parts and keep the white. A grown-up can start each gray part with the craft knife, then scissors can finish it. Layer 1 has no gray parts.",
-    "Start with layer 1 face up. Glue layer 2 on top, then layer 3, and keep going to layer 8. Line up the outside edges each time.",
-    "For a deeper scene, use foam tape or small squares of cardboard between the layers in place of glue.",
+    "Print pages 2 to 8 at the same size.",
+    "Color everything first, while the pages are whole. Or print on colored paper: each page suggests a color.",
+    "Cut along the heavy line. Go all the way around the outside. There is nothing to cut out of the middle.",
+    "Glue the star onto the sky, layer 1.",
+    "Glue layer 2 on top of the sky, then layer 3, and keep going to layer 7. Match the bottom corners each time.",
   ];
-  let y = 412;
+  let y = 444;
   steps.forEach((s, i) => {
-    doc.fontSize(16).text(`${i + 1}`, 60, y - 2);
-    doc.fontSize(12.5).text(s, 84, y, { width: 468, lineGap: 3 });
-    y = doc.y + 9;
+    doc.fontSize(17).text(`${i + 1}`, 60, y - 3);
+    doc.fontSize(13).text(s, 86, y, { width: 466, lineGap: 3 });
+    y = doc.y + 11;
   });
-  doc.fontSize(12).text("Easiest layers to cut: 1, 2 and 3. Trickiest: 5, 6 and 7. The thin lines are for drawing, not cutting.", 60, y + 8, { width: 492 });
+  doc.fontSize(12).text("Easiest to cut: the sky, Bethlehem and the grass. The most turns: the hills, and the shepherds and kings.",
+    60, y + 6, { width: 492 });
 
   paper.forEach((layer, i) => {
     doc.addPage();
-    const k = W / BOARD.w, left = (PW - W) / 2, top = 92;
-    doc.font("m").fillColor("#222").fontSize(18).text(`Layer ${i + 1} of 8: ${layer.name}`, left, 40);
+    const k = W / BOARD.w, left = (PW - W) / 2;
+    doc.font("m").fillColor("#222").fontSize(18)
+      .text(`Layer ${i + 1} of ${paper.length}: ${layer.name}${layer.star ? ", and the star" : ""}`, left, 40);
     doc.fontSize(11.5).text(
-      `${layer.cuts[0].holes.length ? "Cut away the gray. Keep the white." : "Cut around the outside line only."} Paper color idea: ${PAPER_COLORS[i]}.`,
-      left, 64);
-    doc.save().translate(left, top).scale(k);
-    for (const h of layer.cuts[0].holes) doc.path(d(h)).fill("#d4d4d4");
-    doc.lineJoin("round").lineCap("round");
-    doc.strokeColor("#777").lineWidth(2);
-    for (const g of layer.grooves) doc.path(d(g.pts, false)).stroke();
-    for (const h of layer.drawn) doc.path(d(h)).stroke();
-    for (const c of layer.inscription) doc.path(shapePath(c)).lineWidth(1).stroke();
-    doc.strokeColor("#111").lineWidth(3.2);
-    doc.path(shapePath(layer.cuts[0])).stroke();
+      `Cut along the heavy line. Paper color idea: ${layer.color}${layer.star ? ", with a yellow star" : ""}.`, left, 64);
+    doc.save().translate(left, 92).scale(k).lineJoin("round").lineCap("round");
+    drawing(layer, "#777", 2.2);
+    if (layer.target) {
+      doc.path(d(layer.target)).lineWidth(2.2).dash(9, { space: 9 }).stroke().undash();
+      doc.fillColor("#555").fontSize(20).text("Glue the star here", 400, 560, { width: 300, align: "center" });
+    }
+    doc.strokeColor("#111").lineWidth(5);
+    doc.path(d(layer.cut)).stroke();
+    if (layer.star) doc.path(d(layer.star.map(([x, py]) => [550 + (x - 550) * 1.12, 420 + (py - 272) * 1.12]))).stroke();
     doc.restore();
-    doc.fontSize(10).fillColor("#444").text("mckennafam.com/nativity", left, PH - 62, { lineBreak: false });
+    doc.fontSize(10).fillColor("#444").text("mckennafam.com/nativity", left, 730, { lineBreak: false });
   });
   doc.end();
   return new Promise((done) => stream.on("finish", done));
@@ -578,7 +628,7 @@ await pdf(path.join(OUT, "nativity-paper.pdf"));
 wood.forEach((l, i) => {
   const before = area(raw[i]);
   const after = area(pieces(l.cuts.flatMap((c) => [wind(toInt(c.outer), true), ...c.holes.map((h) => wind(toInt(h), false))])).flatMap((p) => [p.outer, ...p.holes]));
-  console.log(`${i + 1} ${l.name}: ${LAYERS[i].cuts.length} shapes -> 1 piece, ${l.cuts[0].holes.length} openings (paper ${paper[i].cuts[0].holes.length}), ` +
+  console.log(`${i + 1} ${l.name}: ${LAYERS[i].cuts.length} shapes -> 1 piece, ${l.cuts[0].holes.length} openings, ` +
     `${[l.cuts[0].outer, ...l.cuts[0].holes].flat().length} points, area ${((after / before - 1) * 100).toFixed(2)}%`);
 });
 for (const f of fs.readdirSync(OUT)) console.log(f, (fs.statSync(path.join(OUT, f)).size / 1024).toFixed(0) + " KB");
