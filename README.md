@@ -95,7 +95,7 @@ The `theme` value becomes a CSS body class (`theme-christmas`, `theme-baby-girl`
 
 ## The Wooden Nativity
 
-`nativity.html` is a hidden page: click the tree emblem at the top of any card to find it. It shows a nativity cut from eight stacked sheets of wood that visitors can turn and take apart.
+`nativity.html` is a hidden page: click the tree emblem at the top of a card to find it (unless that card has its own Easter egg, below). It shows a nativity cut from eight stacked sheets of wood that visitors can turn and take apart.
 
 - `assets/js/nativity/art.js` holds the cutting patterns. Edit points there to change a figure, then rebuild (below).
 - `assets/js/nativity/layers.js` holds the merged outlines the page draws. It is generated, so don't edit it.
@@ -114,6 +114,17 @@ npm run build
 ```
 
 The build stops with an error if any part of a sheet has come loose from the rest.
+
+## Easter Eggs
+
+The tree emblem at the top of each card opens something hidden. It is the wooden nativity unless the card's front matter names something else:
+
+```yaml
+egg_file: downloads/manger-paper.pdf
+egg_label: "make a paper manger"   # read aloud by screen readers
+```
+
+- **2025** opens `downloads/manger-paper.pdf`, one page that cuts and folds into a manger with legs, hay, and a baby to wrap. `tools/nativity/manger.mjs` draws it. To change it, edit the sizes there, then run `npm install` and `npm run manger` in `tools/nativity`. The build stops if the pieces would no longer meet when folded.
 
 ## Photo Size
 
