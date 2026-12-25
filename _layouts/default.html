@@ -113,7 +113,6 @@
               <li>
                 <button type="submit" value="Send Message" class="primary">Send Message</button>
               </li>
-              <li><input type="reset" value="Reset" /></li>
             </ul>
             <div id="responseMessage" class="message" role="status" aria-live="polite"></div>
           </form>
@@ -350,6 +349,14 @@
       document.getElementById("contactForm").addEventListener("submit", function (e) {
         e.preventDefault();
         const form = e.target;
+        const button = form.querySelector("button[type=submit]");
+        const status = document.getElementById("responseMessage");
+
+        // One send at a time.
+        if (button.disabled) return;
+        button.disabled = true;
+        button.textContent = "Sending…";
+        status.textContent = "";
 
         // Build URL-encoded form data
         const data = new URLSearchParams();
@@ -365,14 +372,19 @@
         })
           .then(response => {
             if (response.ok) {
-              document.getElementById("responseMessage").textContent = "Thank you! Your message has been sent.";
+              status.textContent = "Thank you! Your message has been sent.";
               form.reset();
             } else {
               throw new Error("Network response was not ok.");
             }
           })
           .catch(error => {
-            document.getElementById("responseMessage").textContent = "ERROR: Your message could not be sent.";
+            // The form keeps what they typed, so trying again is one click.
+            status.textContent = "Sorry, your message didn't go through. What you typed is still here, so please check your connection and try again.";
+          })
+          .finally(() => {
+            button.disabled = false;
+            button.textContent = "Send Message";
           });
       });
     </script>
