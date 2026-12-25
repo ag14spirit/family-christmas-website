@@ -114,6 +114,14 @@ npm run build
 
 The build stops with an error if any part of a sheet has come loose from the rest.
 
+## Photo Size
+
+Shrink photos before adding them, so cards open quickly on phones. 1600 pixels on the long side is still sharp when someone taps to enlarge. On a Mac, run this on copies, because it overwrites the files:
+
+```bash
+sips -Z 1600 -s format jpeg -s formatOptions 80 images/2027/*.jpg
+```
+
 ## Photo Privacy
 
 Phone photos often record exactly where they were taken. Run this once in each clone so GPS data is removed whenever you commit a photo:
