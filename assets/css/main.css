@@ -1893,6 +1893,35 @@ body.is-preload #header .content .inner {
   text-align: center;
 }
 
+#footer .past-years ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1.5rem;
+  list-style: none;
+  margin: 0 0 1.5rem 0;
+  padding: 0;
+}
+
+#footer .past-years li {
+  padding: 0;
+}
+
+/* Tall enough to tap comfortably. */
+#footer .past-years a {
+  border-bottom: 0;
+  display: inline-block;
+  font-size: 0.9rem;
+  letter-spacing: 0.1rem;
+  line-height: 2.75rem;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.3em;
+}
+
+#footer .past-years a:hover {
+  text-decoration-style: solid;
+}
+
 #footer .copyright {
   letter-spacing: 0.1rem;
   font-size: 0.75rem;

@@ -44,7 +44,7 @@ Your site will be live at `https://yourusername.github.io/your-repo-name`
 
 Each year, just:
 
-1. Copy `index.html` to a page named for the card it shows now (for example `2025.html`), so that card keeps a permanent address
+1. Copy `index.html` to a page named for the card it shows now (for example `2025.html`), so that card keeps a permanent address. Add `archive_label: "2025"` to its front matter to list it under the card
 2. Create `content/2026.md` with your new Christmas card content
 3. (Optional) Create `content/menu-2026.md` if you have a menu
 4. Update `index.html` front matter:

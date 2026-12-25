@@ -121,6 +121,16 @@
       </main>
 
       <footer id="footer">
+        {% comment %} Every page with an archive_label, newest first. {% endcomment %}
+        {% assign archive = site.pages | where_exp: "p", "p.archive_label" | sort: "url" | reverse %}
+        <nav class="past-years" aria-label="Past years">
+          <ul>
+            {% if page.archive_label %}<li><a href="/">Latest card</a></li>{% endif %}
+            {% for p in archive %}{% unless p.url == page.url %}
+            <li><a href="{{ p.url | remove: '.html' }}">{{ p.archive_label }}</a></li>
+            {% endunless %}{% endfor %}
+          </ul>
+        </nav>
         <p class="copyright">
           &copy; <a href="https://jmckennaphoto.com">J. McKenna Photography</a>.
           Design: <a href="https://html5up.net">HTML5 UP</a>. Tree by ka reemov
