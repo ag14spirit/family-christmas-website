@@ -1900,7 +1900,7 @@ body.is-preload #header .content .inner {
   justify-content: center;
   gap: 0 1.5rem;
   list-style: none;
-  margin: 0 0 1.5rem 0;
+  margin: 0 0 0.5rem 0;
   padding: 0;
 }
 
@@ -1908,27 +1908,35 @@ body.is-preload #header .content .inner {
   padding: 0;
 }
 
-/* Tall enough to tap comfortably. */
+/* Quieter than the main buttons, but still readable and easy to tap. */
 #footer .past-years a {
   border-bottom: 0;
   display: inline-block;
-  font-size: 0.9rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1rem;
   line-height: 2.75rem;
-  text-decoration: underline dotted;
+  opacity: 0.6;
+}
+
+#footer .past-years a:hover,
+#footer .past-years a:focus-visible {
+  opacity: 1;
+  text-decoration: underline;
   text-underline-offset: 0.3em;
 }
 
-#footer .past-years a:hover {
-  text-decoration-style: solid;
-}
-
+/* Small and faint on purpose: credits shouldn't compete with the card. */
 #footer .copyright {
   letter-spacing: 0.1rem;
-  font-size: 0.75rem;
-  opacity: 0.75;
+  font-size: 0.6rem;
+  opacity: 0.4;
   margin-bottom: 0;
   text-transform: uppercase;
+}
+
+#footer .copyright:hover,
+#footer .copyright:focus-within {
+  opacity: 0.75;
 }
 
 body.is-article-visible #footer {
