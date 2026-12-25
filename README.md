@@ -63,7 +63,7 @@ GitHub Pages rebuilds automatically. Done.
 - Use regular markdown for paragraphs, headings, links, etc.
 - For image positioning, use HTML: `<span class="image right"><img src="..." /></span>`
 - Position options: `image left`, `image right`, `image main` (full width)
-- For photo grids, use: `<div class="image grid three">` with 2–6 `<span class="image">` children inside
+- For photo grids, use: `<div class="image grid">` with 2–6 `<span class="image">` children inside. They arrange themselves: two per row on phones, up to three on larger screens
 - HTML tags work fine in markdown files
 
 ## Theme Customization
@@ -78,18 +78,18 @@ content_file: content/2026.md
 theme: christmas           # applies body class "theme-christmas" for CSS targeting
 theme_title: "McKenna Family Christmas"
 theme_greeting: "Wishing you a wonderful Christmas!"
-theme_description: "A short subtitle shown under the title."
-pdf_file: content/2026.pdf  # optional — adds a PDF download button
+theme_description: "A short subtitle shown under the title and in search results."
+pdf_file: content/2026.pdf  # optional: adds a Print button that opens this file
 ---
 ```
 
-The `theme` value becomes a CSS body class (`theme-christmas`, `theme-baby-girl`, etc.), letting you override CSS variables in `assets/sass/base/_page.scss` for per-year color palettes without touching the shared layout.
+The `theme` value becomes a CSS body class (`theme-christmas`, `theme-baby-girl`, etc.), letting you override CSS variables in `assets/css/main.css` for per-year color palettes without touching the shared layout.
 
 ## Customization
 
 - Edit `_layouts/default.html` to change the overall structure
-- Modify `assets/sass/base/_page.scss` (compiled to `assets/css/main.css`) for styling changes
-- CSS variables in `_page.scss` control colors — add a new `body.theme-*` block to create a custom palette for any year
+- Edit `assets/css/main.css` for styling changes. There is no build step
+- CSS variables at the top of `main.css` control colors. Add a new `body.theme-*` block to create a custom palette for any year
 - Update meta tags in the layout for SEO/social sharing
 - The snowflakes are CSS-based (inline in `default.html`)
 
