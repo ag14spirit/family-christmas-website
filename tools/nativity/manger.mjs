@@ -46,19 +46,27 @@ const trough = [
   ...flip(quarter, 1, -1).reverse(),
 ];
 
-/* ---------- The legs, an X glued over each end ---------- */
+/* ---------- The legs, a panel glued over each end ---------- */
 
+// Flat paper legs buckle under the trough's own weight. Here both long edges
+// fold out, so each leg is an angle, stiff from the rim to the floor. The folds
+// must stay straight, upright and unbroken where they pass the trough's bottom.
 const ABOVE = 4, BELOW = 27;                // past the rim, and under the trough
-const REACH = 27, HALF = 7;                 // lean of each board, and half its width
+const REACH = 18, HALF = 7;                 // lean of each X board, and half its width
+const EDGE = 9;                             // the folded edges
 const LEG_H = ABOVE + H + BELOW;
 const at = (t) => -ABOVE + t * LEG_H;       // y, measured down from the rim
 const near = (REACH - HALF) / (2 * REACH);  // where the boards' inner edges cross
-const W = REACH + HALF;
+const PANEL = REACH + HALF, W = PANEL + EDGE;
+const panel = [
+  [-PANEL, at(0)], [HALF - REACH, at(0)], [0, at(near)], [REACH - HALF, at(0)], [PANEL, at(0)],
+  [PANEL, at(1)], [REACH - HALF, at(1)], [0, at(1 - near)], [HALF - REACH, at(1)], [-PANEL, at(1)],
+];
+const edge = [[PANEL, at(0)], [W, at(0) + 5], [W, at(1)], [PANEL, at(1)]];
+const gap = [[PANEL, at(0)], [HALF, at(0.5)], [PANEL, at(1)]]; // beside the X
 const legs = [
-  [-W, at(0)], [HALF - REACH, at(0)], [0, at(near)], [REACH - HALF, at(0)], [W, at(0)],
-  [HALF, at(0.5)],
-  [W, at(1)], [REACH - HALF, at(1)], [0, at(1 - near)], [HALF - REACH, at(1)], [-W, at(1)],
-  [-HALF, at(0.5)],
+  ...panel.slice(1, 4), ...edge, ...panel.slice(6, 9),
+  ...flip(edge, -1, 1).reverse(),
 ];
 
 /* ---------- The baby: fold the blanket over the front ---------- */
@@ -90,7 +98,8 @@ const foldTab = ([x, y]) => {
   const d = x - x0;
   return [x0, ey - d * Math.cos(lean), ez + d * Math.sin(lean)];
 };
-const foldLegs = ([x, y]) => [x0 + 0.3, x, H - y];
+const foldLegs = ([x, y]) => // the edges turn out, away from the trough
+  [x0 + 0.3 + Math.max(0, Math.abs(x) - PANEL), Math.max(-PANEL, Math.min(PANEL, x)), H - y];
 
 {
   const near0 = (a, b) => Math.hypot(...a.map((v, i) => v - b[i])) < 1e-6;
@@ -105,6 +114,15 @@ const foldLegs = ([x, y]) => [x0 + 0.3, x, H - y];
   check(74 * K < L && 2 * FOLD < B, "the baby doesn't fit in the trough");
   check(HAY.w < L, "the hay doesn't fit in the trough");
   check(at(1) > H + 15, "the legs are too short to lift the trough");
+  check(at(1 - near) > H + 5, "the notch between the feet cuts into the part that holds the trough");
+
+  // Will it stand on copy paper? 80 g/m2, 0.1 mm thick, and a cautious stiffness.
+  const t = 0.1, E = 2000, gram = 0.00981;
+  const load = (80 * 0.279 * 0.216 * gram) / 2;     // the whole page, on two ends
+  const foot = PANEL - (REACH - HALF);              // the wider side of each angle
+  const holds = 2 * (foot + EDGE) * t * 0.43 * (Math.PI ** 2 * E) / (12 * (1 - 0.3 ** 2)) * (t / foot) ** 2;
+  check(holds > 4 * load, "the legs would buckle on copy paper");
+  console.log(`Each end carries under ${(load / gram).toFixed(1)} g and buckles near ${(holds / gram).toFixed(0)} g.`);
 }
 
 /* ---------- Drawing ---------- */
@@ -160,7 +178,7 @@ function drawTrough() {
   for (const sx of [1, -1]) {
     // Where the legs go: their outline, kept inside the end.
     doc.save().path(poly(flip(end, sx, 1))).clip();
-    doc.path(poly(legs.map(([x, y]) => [sx * (x0 + H - y), x]))).lineWidth(0.3).fillAndStroke("#ececec", "#aaa");
+    doc.path(poly(panel.map(([x, y]) => [sx * (x0 + H - y), x]))).lineWidth(0.3).fillAndStroke("#ececec", "#aaa");
     doc.restore();
     move(sx * (x0 + H - 5), 0, () => {
       doc.rotate(sx * 90);
@@ -185,10 +203,14 @@ function drawTrough() {
 }
 
 function drawLegs() {
-  for (const s of [1, -1]) for (const o of [-3, 1.5]) {
-    const p = (t) => [s * (-REACH + 2 * REACH * t + o), at(t)];
-    line(p(0.05), p(0.33), 0.2, "#999");
-    line(p(0.68), p(0.95), 0.2, "#999");
+  for (const s of [1, -1]) {
+    doc.path(poly(flip(gap, s, 1))).lineWidth(0.35).fillAndStroke("#ececec", "#666");
+    for (const o of [-3, 1.5]) {
+      const p = (t) => [s * (-REACH + 2 * REACH * t + o), at(t)];
+      line(p(0.05), p(0.3), 0.2, "#999");
+      line(p(0.7), p(0.95), 0.2, "#999");
+    }
+    fold([s * PANEL, at(0)], [s * PANEL, at(1)]);
   }
   cut(legs);
 }
@@ -243,7 +265,13 @@ function drawPicture(cx, cy, scale) {
   };
 
   doc.ellipse(cx, cy + 27 * scale * Math.cos(tilt), 50 * scale, 26 * scale).fill("#eeeae4");
-  face3(left(legs.map(foldLegs)), "#8a6238");
+  const stand = (fix) => {
+    face3(fix(flip(edge, -1, 1).map(foldLegs)), "#7a5530");
+    face3(fix(panel.map(foldLegs)), "#94693c");
+    for (const s of [1, -1]) face3(fix(flip(gap, s, 1).map(foldLegs)), "#6b4a2a");
+    face3(fix(edge.map(foldLegs)), "#a0733f");
+  };
+  stand(left);
   face3(base.map(([x, y]) => [x, y, 0]), "#a87c4c");
   face3(back(side.map(foldSide)), "#c79a63");
   boards((p) => [p[0], -p[1], p[2]]);
@@ -285,7 +313,7 @@ function drawPicture(cx, cy, scale) {
   face3(side.map(foldSide), "#b98a54");
   boards((p) => p);
   face3(end.map(foldEnd), "#a87c4c");
-  face3(legs.map(foldLegs), "#8a6238");
+  stand((p) => p);
 }
 
 /* ---------- The page: 279.4 x 215.9, kept 10 mm in from the edges ---------- */
@@ -309,12 +337,12 @@ const RX = 10 + TW + 9;
 const steps = [
   "Color the pieces. Cut along the heavy lines.",
   "Trough: fold the dashed lines so the printing is outside. Glue the tabs inside the ends.",
-  "Glue one X of legs over the gray X on each end. Let it dry, then stand it up.",
+  "Legs: fold both edges toward you. Glue one over each gray shape and let it dry.",
   "Snip the short lines on the hay. Ruffle it and tuck it in.",
   "Fold the blanket over the baby, one side at a time. Lay him in the manger.",
 ];
-let y = 88;
-words("You need thick paper, scissors, glue and crayons.", RX, y, 4.2, "#555");
+let y = 87;
+words("You need paper, scissors, glue and crayons.", RX, y, 4.2, "#555");
 y += 8;
 steps.forEach((s, i) => {
   words(`${i + 1}`, RX, y - 0.7, 5.4);
