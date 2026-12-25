@@ -5,7 +5,8 @@
   "description": "Turns the nativity patterns into clean outlines and downloads.",
   "scripts": {
     "build": "node build.mjs",
-    "manger": "node manger.mjs"
+    "manger": "node manger.mjs",
+    "star": "node star.mjs"
   },
   "dependencies": {
     "@fontsource/marcellus": "^5.3.1",

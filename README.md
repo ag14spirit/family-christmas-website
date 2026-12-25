@@ -124,6 +124,7 @@ egg_file: downloads/manger-paper.pdf
 egg_label: "make a paper manger"   # read aloud by screen readers
 ```
 
+- **2024** opens `downloads/star-paper.pdf`, one page with a big star of Bethlehem and two small ones, shaped by creases alone. `tools/nativity/star.mjs` draws it (`npm run star`). The build stops if the paper would have to stretch to fold.
 - **2025** opens `downloads/manger-paper.pdf`, one page that cuts and folds into a manger with legs, hay, and a baby to wrap. `tools/nativity/manger.mjs` draws it. To change it, edit the sizes there, then run `npm install` and `npm run manger` in `tools/nativity`. The build stops if the pieces would no longer meet when folded, or if the legs would buckle on copy paper.
 
 ## Photo Size
