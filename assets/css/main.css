@@ -1923,12 +1923,18 @@ body.is-preload #header .content .inner {
   text-decoration-style: solid;
 }
 
+/* Small and faint on purpose: credits shouldn't compete with the card. */
 #footer .copyright {
   letter-spacing: 0.1rem;
-  font-size: 0.75rem;
-  opacity: 0.75;
+  font-size: 0.6rem;
+  opacity: 0.4;
   margin-bottom: 0;
   text-transform: uppercase;
+}
+
+#footer .copyright:hover,
+#footer .copyright:focus-within {
+  opacity: 0.75;
 }
 
 body.is-article-visible #footer {
