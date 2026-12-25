@@ -99,7 +99,8 @@ The `theme` value becomes a CSS body class (`theme-christmas`, `theme-baby-girl`
 
 - `assets/js/nativity/art.js` holds the cutting patterns. Edit points there to change a figure, then rebuild (below).
 - `assets/js/nativity/layers.js` holds the merged outlines the page draws. It is generated, so don't edit it.
-- `assets/js/nativity/scene.js` holds the wood colors, grain, lighting, and camera.
+- `assets/js/nativity/scene.js` holds the wood colors, grain, lighting, and camera. The background is transparent, so the forest from `main.css` shows behind it.
+- `nativity.html` takes its type, colors, and buttons from `main.css`, like the cards, and adds only the sliders and the "Make your own" panel.
 - `assets/js/nativity/three.min.js` is a trimmed copy of [three.js](https://threejs.org) 0.188.0 (MIT).
 - `images/nativity.jpg` is the link preview, and the picture shown when a browser can't draw 3D. Replace it if the scene changes.
 - `downloads/` holds what visitors get from "Make your own": a PDF for paper (simpler shapes, with no arch and no inside cuts, so children can use scissors), STL files for 3D printers, and SVG and DXF files for CNC and laser cutters. The two machine downloads also hold a spacer ring and `LIGHTS.txt`, for adding LED strips.

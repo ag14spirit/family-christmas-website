@@ -6,7 +6,7 @@
     <title>A Nativity in Eight Layers | McKenna Family</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="A layered wooden nativity you can turn in your hands and take apart." />
-    <meta name="theme-color" content="#495644" />
+    <meta name="theme-color" content="#10191b" />
     <meta property="og:title" content="A Nativity in Eight Layers" />
     <meta property="og:type" content="website" />
     <meta property="og:description" content="Glory to God in the highest." />
@@ -16,55 +16,63 @@
     <meta property="og:image:height" content="1240" />
     <meta property="og:image:alt" content="A nativity scene cut from eight layers of wood" />
     <link rel="icon" type="image/x-icon" href="images/tree-icon.ico" />
-    <link rel="preload" href="assets/webfonts/marcellus.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" href="images/bg3.jpg" as="image" />
+    <link rel="stylesheet" href="assets/css/fontawesome-all.min.css" />
+    <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:ital,wght@0,300;0,600;1,300;1,600&display=swap" />
+    <link rel="stylesheet" href="assets/css/main.css" />
     <link rel="modulepreload" href="assets/js/nativity/scene.js" />
     <link rel="modulepreload" href="assets/js/nativity/layers.js" />
     <link rel="modulepreload" href="assets/js/nativity/three.min.js" />
     <style>
-      @font-face {
-        font-family: Marcellus;
-        src: url("assets/webfonts/marcellus.woff2") format("woff2");
-        font-display: swap;
-      }
-
+      /* Type, colors, buttons and the forest come from main.css. This is only
+         what the cards don't have: the stage, the sliders and the panel. */
       :root {
-        --wall: #495644;
-        --wall-deep: #202c26;
-        --maple: #f0dfbd;
+        --bleed: 6rem;
         color-scheme: dark;
       }
 
-      * {
-        box-sizing: border-box;
-      }
-
-      body {
-        margin: 0;
+      .page {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
         min-height: 100vh;
         min-height: 100dvh;
-        display: grid;
-        grid-template-rows: minmax(20rem, 1fr) auto;
-        background: var(--wall);
-        color: var(--maple);
-        font: 1.0625rem/1.45 Marcellus, "Times New Roman", serif;
+        padding: 2rem max(2rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(2rem, env(safe-area-inset-left));
+        text-align: center;
+        transition: opacity 0.325s ease-in-out;
       }
 
-      .stage {
+      .page > * {
         position: relative;
-        min-height: 0;
-        overflow: hidden;
+        z-index: 1;
+        max-width: 100%;
       }
 
-      canvas,
-      .still {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
+      .page h1 {
+        margin: 0;
+        font-size: 1.5rem;
+        letter-spacing: min(0.5rem, 1.2vw);
+      }
+
+      .page .stage {
+        z-index: 0;
+        flex: 1 0 20rem;
+        container-type: size;
+        width: 100vw;
+        max-width: none;
       }
 
       canvas {
+        position: absolute;
+        inset: calc(-1 * var(--bleed)) 0;
         display: block;
+        width: 100%;
+        height: calc(100% + 2 * var(--bleed));
         cursor: grab;
         /* One finger turns the piece; pinch still zooms the page. */
         touch-action: pinch-zoom;
@@ -81,12 +89,16 @@
       }
 
       .still {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
         object-fit: contain;
+        /* Fade the picture's edges into the forest. */
+        mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent) center / min(100%, 100cqh) 100% no-repeat,
+          linear-gradient(transparent, #000 5%, #000 95%, transparent);
+        mask-composite: intersect;
         display: none;
-      }
-
-      .is-still {
-        --wall: #3a2e10; /* the lamplit wall in the picture */
       }
 
       .is-still .still {
@@ -98,142 +110,100 @@
         display: none;
       }
 
-      footer {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem 2.5rem;
-        padding: 0.875rem max(1.25rem, env(safe-area-inset-right)) max(0.875rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
-        background: var(--wall-deep);
+      /* The gold lines that join the parts of a card's header. */
+      .controls,
+      .choices {
+        margin-top: 1.5rem;
       }
 
-      h1 {
-        margin: 0;
-        font-size: 1.375rem;
-        font-weight: 400;
-        line-height: 1.25;
-      }
-
-      p {
-        margin: 0;
-      }
-
-      a {
-        color: inherit;
-        text-underline-offset: 0.2em;
-        display: inline-block;
-        padding-block: 0.25rem;
-      }
-
-      .links {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.5rem 1.5rem;
-      }
-
-      button {
-        font: inherit;
-        color: #2a1d14;
-        background: var(--maple);
-        border: 0;
-        border-radius: 0.25rem;
-        padding: 0.375rem 0.875rem;
-        cursor: pointer;
-      }
-
-      button:hover {
-        background: #fff3d9;
-      }
-
-      button:active {
-        background: #dcc79c;
-      }
-
-      dialog {
-        width: min(34rem, calc(100vw - 2rem));
-        max-height: calc(100dvh - 2rem);
-        overflow: auto;
-        overscroll-behavior: contain;
-        padding: 1.5rem;
-        border: 0;
-        border-radius: 0.5rem;
-        background: #f6ead2;
-        color: #2a1d14;
-        color-scheme: light;
-      }
-
-      dialog::backdrop {
-        background: rgb(20 28 24 / 0.7);
-        overflow: hidden;
-        overscroll-behavior: contain;
-      }
-
-      dialog :focus-visible {
-        outline-color: #2a1d14;
-      }
-
-      dialog h1 {
-        font-size: 1.5rem;
-      }
-
-      dialog h2 {
-        margin: 0;
-        font-size: 1.1875rem;
-        font-weight: 400;
-      }
-
-      dialog ul {
-        list-style: none;
-        margin: 1rem 0 1.25rem;
-        padding: 0;
-      }
-
-      dialog li {
-        padding-block: 0.875rem;
-        border-top: 1px solid #cbb48a;
-      }
-
-      dialog button {
-        color: var(--maple);
-        background: #46332a;
-      }
-
-      dialog button:hover {
-        background: #604636;
-      }
-
-      dialog button:active {
-        background: #31231c;
+      .controls::before,
+      .choices::before {
+        content: "";
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        width: 1px;
+        height: 1.5rem;
+        background: var(--color-accent);
       }
 
       .controls {
         display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem 2rem;
-        flex: 0 1 34rem;
+        justify-content: center;
+        gap: 2.5rem;
+        width: 52rem;
+        padding: 1rem 2rem;
+        border: solid var(--color-accent);
+        border-width: 1px 0;
       }
 
       .controls label {
-        flex: 1 1 11rem;
-        display: grid;
+        flex: 1 1 0;
+        min-width: 0;
+        margin: 0;
+        font-size: 0.8rem;
+        font-weight: 300;
+        letter-spacing: 0.2rem;
+        text-transform: uppercase;
       }
 
       .controls .switch {
         flex: 0 0 auto;
-        justify-items: start;
         cursor: pointer;
       }
 
-      .switch input {
+      .controls input[type="range"] {
         appearance: none;
+        display: block;
+        width: 100%;
+        height: 2rem;
+        margin: 0;
+        background: none;
+        cursor: pointer;
+      }
+
+      .controls input::-webkit-slider-runnable-track {
+        height: 1px;
+        background: var(--color-accent);
+      }
+
+      .controls input::-moz-range-track {
+        height: 1px;
+        background: var(--color-accent);
+      }
+
+      .controls input::-webkit-slider-thumb {
+        appearance: none;
+        width: 1.25rem;
+        height: 1.25rem;
+        margin-top: calc(-0.625rem + 0.5px);
+        border: 0;
+        border-radius: 50%;
+        background: var(--color-fg);
+      }
+
+      .controls input::-moz-range-thumb {
+        width: 1.25rem;
+        height: 1.25rem;
+        border: 0;
+        border-radius: 50%;
+        background: var(--color-fg);
+      }
+
+      /* main.css hides checkboxes and draws its own box; this one is a switch. */
+      .controls .switch input[type="checkbox"] {
+        appearance: none;
+        display: block;
+        float: none;
         width: 2.75rem;
         height: 1.5rem;
-        margin: 0.125rem 0;
-        border: 2px solid var(--maple);
+        margin: 0.25rem auto;
+        border: 1px solid var(--color-accent);
         border-radius: 1rem;
+        opacity: 1;
+        z-index: auto;
         cursor: pointer;
+        transition: background-color 0.2s ease-in-out;
       }
 
       .switch input::before {
@@ -241,18 +211,171 @@
         display: block;
         width: 1rem;
         height: 1rem;
-        margin: 0.125rem;
+        margin: calc(0.25rem - 1px);
         border-radius: 50%;
-        background: var(--maple);
-        transition: translate 0.2s ease-out;
+        background: var(--color-fg);
+        transition: translate 0.2s ease-in-out;
       }
 
-      .switch input:checked {
-        background: #a8641c;
+      .controls .switch input:checked {
+        background: #80661f;
       }
 
       .switch input:checked::before {
         translate: 1.25rem 0;
+      }
+
+      /* "Read | Pray" on the cards. */
+      .choices {
+        display: flex;
+        border: 1px solid var(--color-accent);
+        border-radius: 4px;
+      }
+
+      .choices > * {
+        display: block;
+        flex: 1 1 auto;
+        height: 2.75rem;
+        padding: 0 1.25rem 0 1.45rem;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        font: 300 0.8rem/2.75rem "Source Sans Pro", sans-serif;
+        letter-spacing: 0.2rem;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .choices > * + * {
+        border-left: 1px solid var(--color-accent);
+      }
+
+      .choices > *:hover {
+        background-color: var(--color-border-bg);
+      }
+
+      .choices > *:active {
+        background-color: var(--color-border-bg-alt);
+      }
+
+      .choices .icon::before {
+        margin-right: 0.6em;
+      }
+
+      :is(a, input, button, summary):focus-visible {
+        outline: 2px solid var(--color-fg);
+        outline-offset: 3px;
+      }
+
+      /* Ring the handle, not the whole slider, which would cross its label. */
+      .controls input[type="range"]:focus-visible {
+        outline: 0;
+      }
+
+      .controls input:focus-visible::-webkit-slider-thumb {
+        outline: 2px solid var(--color-fg);
+        outline-offset: 3px;
+      }
+
+      .controls input:focus-visible::-moz-range-thumb {
+        outline: 2px solid var(--color-fg);
+        outline-offset: 3px;
+      }
+
+      /* The panel opens the way an article does on the cards: the page fades
+         out and the forest blurs behind it. */
+      .is-article-visible .page {
+        opacity: 0;
+      }
+
+      dialog {
+        width: 40rem;
+        max-width: calc(100vw - 2rem);
+        max-height: calc(100dvh - 2rem);
+        margin: auto;
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: 4.5rem 2.5rem 1.5rem;
+        border: 0;
+        border-radius: 4px;
+        background: rgba(20, 35, 50, 0.4);
+        color: var(--color-fg);
+      }
+
+      dialog::backdrop {
+        background: none;
+      }
+
+      dialog h3 {
+        margin-bottom: 0.25rem;
+      }
+
+      dialog section p {
+        margin: 0 0 0.5rem;
+      }
+
+      dialog section {
+        margin-bottom: 2rem;
+      }
+
+      dialog .close {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        width: 2.5rem;
+        height: 2.5rem;
+        padding: 0.625rem;
+        border-radius: 50%;
+        box-shadow: none;
+      }
+
+      dialog .close svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        stroke: currentColor;
+      }
+
+      @media (max-width: 736px) {
+        .page {
+          padding: 1.5rem 1rem;
+        }
+
+        .page h1 {
+          font-size: 1.125rem;
+        }
+
+        .controls {
+          gap: 1.25rem;
+          padding: 0.75rem 0;
+        }
+
+        .controls label {
+          font-size: 0.75rem;
+          letter-spacing: 0.08rem;
+        }
+
+        dialog {
+          padding: 3.5rem 1.5rem 0.5rem;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .choices {
+          flex-direction: column;
+        }
+
+        .choices > * + * {
+          border-top: 1px solid var(--color-accent);
+          border-left: 0;
+        }
+      }
+
+      /* The page scrolls on a phone held sideways, so leave up and down to it. */
+      @media (max-height: 36rem) {
+        canvas {
+          touch-action: pan-y pinch-zoom;
+        }
       }
 
       @media (forced-colors: active) {
@@ -261,47 +384,8 @@
         }
       }
 
-      input[type="range"] {
-        width: 100%;
-        height: 1.75rem;
-        margin: 0;
-        accent-color: var(--maple);
-        cursor: pointer;
-      }
-
-      :focus-visible {
-        outline: 2px solid var(--maple);
-        outline-offset: 3px;
-      }
-
-      @media (max-width: 45rem) {
-        footer {
-          gap: 0.5rem 1rem;
-        }
-
-        .controls {
-          order: -1;
-          flex-basis: 100%;
-          flex-wrap: nowrap;
-          gap: 1.25rem;
-        }
-
-        .controls label:not(.switch) {
-          flex-basis: 0;
-          min-width: 0;
-        }
-
-        footer > h1 {
-          font-size: 1.125rem;
-        }
-
-        .links {
-          flex: 1 0 auto;
-          justify-content: space-between;
-        }
-      }
-
       @media (prefers-reduced-motion: reduce) {
+        .page,
         canvas,
         .switch input::before {
           transition: none;
@@ -316,7 +400,7 @@
 
         canvas,
         .controls,
-        .links button {
+        .choices button {
           display: none;
         }
       </style>
@@ -324,15 +408,15 @@
   </head>
 
   <body>
-    <main class="stage" id="stage">
-      <canvas id="scene" role="img"
+    <div class="page">
+      <h1 class="gold">A Nativity in Eight Layers</h1>
+      <main class="stage" id="stage">
+        <canvas id="scene" role="img"
         aria-label="A nativity cut from eight layers of wood. Mary kneels and Joseph stands beside the manger in an open stable, with an ox and a donkey behind them. Shepherds and sheep are on the left, three kings with gifts on the right. Bethlehem, palms and a long-tailed star are behind. The base is carved with the words Glory to God in the highest."></canvas>
-      <img class="still" src="images/nativity.jpg" loading="lazy" width="1240" height="1240"
+        <img class="still" src="images/nativity.jpg" loading="lazy" width="1240" height="1240"
         alt="A nativity cut from eight layers of wood, with the Holy Family in an open stable, shepherds on the left and three kings on the right." />
-    </main>
+      </main>
 
-    <footer>
-      <h1>A Nativity in Eight Layers</h1>
       <div class="controls">
         <label>Turn it
           <input type="range" id="turn" min="-50" max="50" value="0" step="1" autocomplete="off" aria-valuetext="Facing forward" />
@@ -344,40 +428,53 @@
           <input type="checkbox" role="switch" id="light" autocomplete="off" checked />
         </label>
       </div>
-      <div class="links">
-        <button type="button" id="make">Make your own</button>
+
+      <div class="choices">
+        <button type="button" id="make" class="icon solid fa-cut">Make your own</button>
         <noscript><a href="downloads/nativity-paper.pdf">Print and cut your own</a></noscript>
-        <a href="./">Back to the card</a>
+        <a href="./" class="icon solid fa-envelope">Back to the card</a>
       </div>
-    </footer>
+    </div>
 
     <dialog id="makeDialog" aria-labelledby="makeTitle" closedby="any">
-      <h1 id="makeTitle">Make your own</h1>
+      <form method="dialog">
+        <button class="close" aria-label="Close">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2 18 18M18 2 2 18" /></svg>
+        </button>
+      </form>
+      <h2 id="makeTitle" class="major">Make your own</h2>
       <p>Pick the version that suits your scissors or your machine.</p>
-      <ul>
-        <li>
-          <h2>Paper and scissors</h2>
-          <p>Seven layers and a star to color, cut out and stack. Scissors only, with nothing to cut out of the middle.</p>
-          <a href="downloads/nativity-paper.pdf" download>Download the pages (PDF, 120 KB)</a>
-        </li>
-        <li>
-          <h2>3D printer</h2>
-          <p>Eight flat sheets that print without supports. Needs a bed of at least 200 mm. Includes a spacer ring and steps for adding LED lights.</p>
-          <a href="downloads/nativity-3d-print.zip" download>Download the STL files (ZIP, 720 KB)</a>
-        </li>
-        <li>
-          <h2>CNC or laser cutter</h2>
-          <p>11 by 11.5 inches, with cut lines and engraving on separate layers. Includes a spacer ring and steps for adding LED lights.</p>
-          <a href="downloads/nativity-cnc-laser.zip" download>Download the SVG and DXF files (ZIP, 140 KB)</a>
-        </li>
-      </ul>
-      <form method="dialog"><button>Close</button></form>
+      <section>
+        <h3>Paper and scissors</h3>
+        <p>Seven layers and a star to color, cut out and stack. Scissors only, with nothing to cut out of the middle.</p>
+        <a href="downloads/nativity-paper.pdf" download>Download the pages (PDF, 120 KB)</a>
+      </section>
+      <section>
+        <h3>3D printer</h3>
+        <p>Eight flat sheets that print without supports. Needs a bed of at least 200 mm. Includes a spacer ring and steps for adding LED lights.</p>
+        <a href="downloads/nativity-3d-print.zip" download>Download the STL files (ZIP, 720 KB)</a>
+      </section>
+      <section>
+        <h3>CNC or laser cutter</h3>
+        <p>11 by 11.5 inches, with cut lines and engraving on separate layers. Includes a spacer ring and steps for adding LED lights.</p>
+        <a href="downloads/nativity-cnc-laser.zip" download>Download the SVG and DXF files (ZIP, 140 KB)</a>
+      </section>
     </dialog>
 
+    <!-- The same forest as the cards -->
+    <div id="bg"></div>
+
     <script>
-      document.getElementById("make").addEventListener("click", function () {
-        document.getElementById("makeDialog").showModal();
-      });
+      (function () {
+        const dialog = document.getElementById("makeDialog");
+        document.getElementById("make").addEventListener("click", function () {
+          dialog.showModal();
+          document.body.classList.add("is-article-visible");
+        });
+        dialog.addEventListener("close", function () {
+          document.body.classList.remove("is-article-visible");
+        });
+      })();
     </script>
 
     <script type="module">
@@ -394,6 +491,7 @@
         // Start slightly apart in daylight. The sheets settle into the stack,
         // then the lights come up.
         const view = createNativity(canvas, {
+          bleed: parseFloat(getComputedStyle(canvas).top) * -1,
           onReady: (api) => api.set(
             calm.matches ? { yaw: 0, pitch: 0, spread: 0, lit: 1 } : { yaw: -0.5, pitch: 0.12, spread: 0.45, lit: 0 },
             { instant: true }

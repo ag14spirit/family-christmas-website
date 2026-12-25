@@ -316,22 +316,25 @@ function woodMaterial(layer, index, front) {
 
 /* ---------- scene ---------- */
 
-export function createNativity(canvas, { onReady } = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+// The canvas is transparent so the page's own background shows behind the wood.
+// `bleed` is how many pixels of the canvas, top and bottom, are kept clear for
+// the glow to fade out in.
+export function createNativity(canvas, { onReady, bleed = 0 } = {}) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#33443b");
   const camera = new THREE.PerspectiveCamera(28, 1, 1, 100);
 
+  // Nothing solid is drawn behind the piece: only the shadow it casts, and the
+  // light leaking out around its back.
   const wall = new THREE.Mesh(
     new THREE.PlaneGeometry(120, 80),
-    new THREE.MeshStandardMaterial({ color: "#5a6b61", roughness: 0.95, dithering: true })
+    new THREE.MeshStandardMaterial({ transparent: true, blending: 0 /* NoBlending */, toneMapped: false, dithering: true })
   );
-  // Light leaking out around the back of the piece.
   const wallLit = { value: 0 };
   wall.material.onBeforeCompile = (shader) => {
     shader.uniforms.uLit = wallLit;
@@ -340,12 +343,15 @@ export function createNativity(canvas, { onReady } = {}) {
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWall = position.xy;");
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", "#include <common>\nvarying vec2 vWall;\nuniform float uLit;")
-      .replace("#include <emissivemap_fragment>", /* glsl */ `
+      .replace("void main() {", "#include <shadowmask_pars_fragment>\nvoid main() {")
+      .replace("#include <opaque_fragment>", /* glsl */ `
         vec2 q = abs(vWall - vec2(0.0, -2.75)) - vec2(5.5, 3.0);
         float box = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
         float away = max(0.0, vWall.y > 0.25 ? length(vWall - vec2(0.0, 0.25)) - 5.5 : box);
-        totalEmissiveRadiance += uLit * vec3(1.0, 0.56, 0.2)
-          * (0.36 * exp(-away * 1.5) + 0.05 * exp(-away * 0.34));
+        float fade = 1.0 - smoothstep(0.0, 2.4, away);
+        vec3 halo = vec3(1.0, 0.47, 0.13) * 0.3 * exp(-away * 2.0) * fade * fade * uLit;
+        // Premultiplied: the halo adds light, the shadow takes it away.
+        gl_FragColor = vec4(halo, (1.0 - getShadowMask()) * mix(0.75, 0.2, uLit));
       `);
   };
   wall.position.z = -0.02;
@@ -408,11 +414,12 @@ export function createNativity(canvas, { onReady } = {}) {
 
   function aim() {
     const depth = (LAYERS.length - 1) * (THICK + now.spread * SPREAD_GAP);
-    const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const clear = Math.max(0.5, 1 - (2 * bleed) / (canvas.clientHeight || 1));
     // Room for the board plus whatever depth swings into view as it turns.
     const wide = W * Math.cos(now.yaw) + depth * Math.abs(Math.sin(now.yaw)) + 1.1;
     const tall = H + depth * Math.abs(Math.sin(now.pitch)) + 1.2;
-    const dist = Math.max(tall / 2 / tan, wide / 2 / (tan * camera.aspect)) + depth * 0.55
+    const dist = Math.max(tall / 2 / (half * clear), wide / 2 / (half * camera.aspect)) + depth * 0.55
       + Math.abs(Math.sin(now.yaw)) * W * 0.4; // the near edge looms as it turns
     const target = new THREE.Vector3(0, 0, depth / 2);
     camera.position.set(
