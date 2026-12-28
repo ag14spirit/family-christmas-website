@@ -1,0 +1,21 @@
+#!/bin/sh
+# Strip GPS coordinates from photos before they enter git history.
+# Turn on once per clone: git config core.hooksPath .githooks
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+
+git diff --cached --name-only --diff-filter=ACMR | grep -qiE '\.(jpe?g|png|webp|heic|heif|avif|tiff?|dng|mov|mp4)"?$' || exit 0
+
+git diff --cached --name-only --diff-filter=ACMR -z -- \
+  ':(icase)*.jpg' ':(icase)*.jpeg' ':(icase)*.png' ':(icase)*.webp' \
+  ':(icase)*.heic' ':(icase)*.heif' ':(icase)*.avif' ':(icase)*.tif' \
+  ':(icase)*.tiff' ':(icase)*.dng' ':(icase)*.mov' ':(icase)*.mp4' |
+  xargs -0 sh -c '
+    found=$(.githooks/photo-location check "$@") && exit 0
+    [ -n "$found" ] || exit 1
+    echo "Removing GPS data before commit:"
+    echo "$found"
+    .githooks/photo-location strip "$@"
+    .githooks/photo-location check "$@" || { echo "Could not remove GPS data; commit stopped." >&2; exit 1; }
+    git add -- "$@"
+  ' sh
