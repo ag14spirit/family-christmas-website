@@ -1,0 +1,31 @@
+# Jekyll configuration for GitHub Pages
+# Demo values: change these to your own.
+title: "Example Family Christmas"
+description: Annual Christmas card from the Example family
+
+# Who the site belongs to (used by _layouts/default.html and nativity.html)
+family_name: "Example Family"
+# url: "https://example.com"   # GitHub Pages fills this in if left unset
+copyright_name: "Example Family"
+copyright_url: ""
+og_image: "/images/nativity.jpg"   # link preview when a page sets no og_preview
+contact_endpoint: ""   # where the prayer form POSTs; blank = demo mode
+
+# GitHub Pages uses Jekyll 3.9+ with safe mode
+# This config ensures compatibility
+plugins:
+  - jekyll-relative-links
+
+# Markdown processor
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+
+# Exclude files from processing
+exclude:
+  - README.md
+  - LICENSE
+  - .gitignore
+  - CLAUDE.md
+  - tools
