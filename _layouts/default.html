@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<!--
+	Dimension by HTML5 UP
+	html5up.net | @ajlkn
+	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
+-->
+<html lang="en">
+
+  <head>
+    {% assign letter_id = site.letter_id | default: 'letter' %}
+    {% assign og_default = site.url | append: site.baseurl | append: site.og_image %}
+    <title>{{ page.theme_title | default: site.title }}</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="{{ page.theme_description | default: page.theme_greeting | default: site.description | escape }}" />
+    <meta property="og:title" content="{% if page.theme_title %}{{ page.theme_title }}{% else %}The {{ site.family_name }}{% endif %}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:description"
+      content="{{ page.theme_greeting | default: 'Wishing you all a wonderful Christmas and an exciting new year!' }}" />
+    <meta property="og:url" content="{{ site.url }}{{ site.baseurl }}{{ page.url | remove: 'index.html' | remove: '.html' }}" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image"
+      content="{{ page.og_preview | default: og_default }}" />
+    <meta property="og:image:secure_url"
+      content="{{ page.og_preview | default: og_default }}" />
+    <meta property="og:image:width" content="1240" />
+    <meta property="og:image:height" content="620" />
+    <meta property="og:image:alt" content="{{ site.family_name }} greeting card" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <link rel="icon" type="image/x-icon" href="{{ '/images/tree-icon.ico' | relative_url }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" href="images/bg3.jpg" as="image">
+    <link rel="preload" href="assets/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/fontawesome-all.min.css" />
+    <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:ital,wght@0,300;0,600;1,300;1,600&display=swap" />
+    <link rel="stylesheet" href="assets/css/main.css" />
+    <noscript>
+      <link rel="stylesheet" href="assets/css/noscript.css" />
+    </noscript>
+  </head>
+
+  <body class="is-preload theme-{{ page.theme | default: 'christmas' }}">
+    <!-- Wrapper -->
+    <div id="wrapper">
+      <!-- Header -->
+      <header id="header">
+        <div class="logo">
+          <!-- Easter egg: the tree opens something to find. A card can choose its own with egg_file and egg_label. -->
+          <a href="{{ page.egg_file | default: 'nativity.html' }}" style="display: block; border: 0; border-radius: 100%; text-decoration: none;">
+            <img class="icon" src="images/noun-tree-2665898.svg" alt="The {{ site.family_name }} Tree: {{ page.egg_label | default: 'see a wooden nativity' }}" />
+          </a>
+        </div>
+        <div class="content">
+          <div class="inner">
+            <h1 class="gold">{{ page.theme_title | default: site.title }}</h1>
+            <p>What a year {{ page.year | default: 'this' }} has been!</p>
+            <p>
+              {{ page.theme_description | default: '' }}
+              <strong><a href="#{{ letter_id }}">Click below</a></strong> for some of our favorite memories from this year:
+            </p>
+          </div>
+        </div>
+        <nav>
+          <ul>
+            <li><a href="#{{ letter_id }}" class="icon solid fa-envelope"> Read</a></li>
+            {% if page.menu_file %}
+            <li><a href="#menu" class="icon solid fa-utensils"> Eat</a></li>
+            {% endif %}
+            {% if page.pdf_file %}
+            <li><a href="{{ page.pdf_file | prepend: '/' | relative_url }}" class="icon solid fa-download"> Print</a></li>
+            {% endif %}
+            <li><a href="#contact" class="icon solid fa-hands"> Pray</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main id="main">
+
+        <article id="{{ letter_id }}">
+          {{ content | replace: ' loading="lazy"', '' | replace: '<img ', '<img loading="lazy" ' }}
+        </article>
+
+        {% if page.menu_file %}
+        <article id="menu">
+          {% capture menu_markdown %}{% include_relative {{ page.menu_file }} %}{% endcapture %}
+          {{ menu_markdown | markdownify | replace: ' loading="lazy"', '' | replace: '<img ', '<img loading="lazy" ' }}
+        </article>
+        {% endif %}
+
+        <!-- Contact -->
+        <article id="contact">
+          <h2 class="major">How can we pray for you?</h2>
+          <form id="contactForm">
+            <div class="fields">
+              <div class="field">
+                <label for="name">Name</label>
+                <input type="text" name="name" id="name" placeholder="John Smith" autocomplete="name" required>
+              </div>
+              <div class="field half">
+                <label for="email">Email</label>
+                <input type="email" name="email" id="email" placeholder="user@domain.com" autocomplete="email" required>
+              </div>
+              <div class="field half">
+                <label for="phone">Phone (optional)</label>
+                <input type="tel" name="phone" id="phone" placeholder="+1 555 555 0100" autocomplete="tel">
+              </div>
+              <div class="field">
+                <label for="message">Message</label>
+                <textarea name="message" id="message" placeholder="Type your prayer request here..."
+                  required></textarea>
+              </div>
+            </div>
+            <ul class="actions">
+              <li>
+                <button type="submit" value="Send Message" class="primary">Send Message</button>
+              </li>
+            </ul>
+            <div id="responseMessage" class="message" role="status" aria-live="polite"></div>
+          </form>
+        </article>
+      </main>
+
+      <footer id="footer">
+        {% comment %} Every page with an archive_label, newest first. {% endcomment %}
+        {% assign archive = site.pages | where_exp: "p", "p.archive_label" | sort: "url" | reverse %}
+        <nav class="past-years" aria-label="Past years">
+          <ul>
+            {% if page.archive_label %}<li><a href="{{ '/' | relative_url }}">Latest card</a></li>{% endif %}
+            {% for p in archive %}{% unless p.url == page.url %}
+            <li><a href="{{ p.url | remove: '.html' | relative_url }}">{{ p.archive_label }}</a></li>
+            {% endunless %}{% endfor %}
+          </ul>
+        </nav>
+        <p class="copyright">
+          {% if site.copyright_name %}&copy; {% if site.copyright_url and site.copyright_url != "" %}<a href="{{ site.copyright_url }}">{{ site.copyright_name }}</a>{% else %}{{ site.copyright_name }}{% endif %}.{% endif %}
+          Design: <a href="https://html5up.net">HTML5 UP</a>. Tree by ka reemov
+          from
+          <a href="https://thenounproject.com/browse/icons/term/tree/" target="_blank" title="Tree Icons">Noun
+            Project</a>
+          (CC BY 3.0)
+        </p>
+        <button type="button" id="snowToggle" hidden>Stop the snow</button>
+      </footer>
+    </div>
+
+    <!-- BG -->
+    <div id="bg"></div>
+
+    <!-- Snowflakes -->
+    <div class="snowflakes" aria-hidden="true">
+      <div class="snowflake">❅</div>
+      <div class="snowflake">❅</div>
+      <div class="snowflake">❆</div>
+      <div class="snowflake">❄</div>
+      <div class="snowflake">❅</div>
+      <div class="snowflake">❆</div>
+      <div class="snowflake">❄</div>
+      <div class="snowflake">❅</div>
+      <div class="snowflake">❆</div>
+      <div class="snowflake">❄</div>
+    </div>
+    <style>
+      .snowflakes {
+        display: var(--snowflakes-display);
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        width: 100vw;
+        z-index: 99999999999;
+        pointer-events: none;
+      }
+
+      /* Keep the snow off the letter while someone is reading, and off when stopped. */
+      body.is-article-visible .snowflakes,
+      body.is-snow-stopped .snowflakes {
+        display: none;
+      }
+
+      #snowToggle[hidden] {
+        display: none;
+      }
+
+      #snowToggle {
+        box-shadow: none;
+        font-family: inherit;
+        font-size: 0.65rem;
+        letter-spacing: 0.1rem;
+        opacity: 0.6;
+        text-decoration: none;
+      }
+
+      #snowToggle:hover,
+      #snowToggle:focus-visible {
+        background-color: transparent;
+        opacity: 1;
+        text-decoration: underline;
+        text-underline-offset: 0.3em;
+      }
+
+      .snowflake {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 14px;
+        font-family: Arial;
+        text-shadow: 0 0 1px #000;
+      }
+
+      @-webkit-keyframes snowflakes-fall {
+        0% {
+          top: -10%;
+        }
+
+        100% {
+          top: 100%;
+        }
+      }
+
+      @-webkit-keyframes snowflakes-shake {
+        0% {
+          -webkit-transform: translateX(0px);
+          transform: translateX(0px);
+        }
+
+        50% {
+          -webkit-transform: translateX(40px);
+          transform: translateX(40px);
+        }
+
+        100% {
+          -webkit-transform: translateX(0px);
+          transform: translateX(0px);
+        }
+      }
+
+      @keyframes snowflakes-fall {
+        0% {
+          top: -10%;
+        }
+
+        100% {
+          top: 100%;
+        }
+      }
+
+      @keyframes snowflakes-shake {
+        0% {
+          transform: translateX(0px);
+        }
+
+        50% {
+          transform: translateX(40px);
+        }
+
+        100% {
+          transform: translateX(0px);
+        }
+      }
+
+      .snowflake {
+        position: fixed;
+        top: -10%;
+        z-index: 9999;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+        cursor: default;
+        -webkit-animation-name: snowflakes-fall, snowflakes-shake;
+        -webkit-animation-duration: 10s, 3s;
+        -webkit-animation-timing-function: linear, ease-in-out;
+        -webkit-animation-iteration-count: infinite, infinite;
+        -webkit-animation-play-state: running, running;
+        animation-name: snowflakes-fall, snowflakes-shake;
+        animation-duration: 10s, 3s;
+        animation-timing-function: linear, ease-in-out;
+        animation-iteration-count: infinite, infinite;
+        animation-play-state: running, running;
+      }
+
+      .snowflake:nth-of-type(0) {
+        left: 1%;
+        -webkit-animation-delay: 0s, 0s;
+        animation-delay: 0s, 0s;
+      }
+
+      .snowflake:nth-of-type(1) {
+        left: 10%;
+        -webkit-animation-delay: 1s, 1s;
+        animation-delay: 1s, 1s;
+      }
+
+      .snowflake:nth-of-type(2) {
+        left: 20%;
+        -webkit-animation-delay: 6s, 0.5s;
+        animation-delay: 6s, 0.5s;
+      }
+
+      .snowflake:nth-of-type(3) {
+        left: 30%;
+        -webkit-animation-delay: 4s, 2s;
+        animation-delay: 4s, 2s;
+      }
+
+      .snowflake:nth-of-type(4) {
+        left: 40%;
+        -webkit-animation-delay: 2s, 2s;
+        animation-delay: 2s, 2s;
+      }
+
+      .snowflake:nth-of-type(5) {
+        left: 50%;
+        -webkit-animation-delay: 8s, 3s;
+        animation-delay: 8s, 3s;
+      }
+
+      .snowflake:nth-of-type(6) {
+        left: 60%;
+        -webkit-animation-delay: 6s, 2s;
+        animation-delay: 6s, 2s;
+      }
+
+      .snowflake:nth-of-type(7) {
+        left: 70%;
+        -webkit-animation-delay: 2.5s, 1s;
+        animation-delay: 2.5s, 1s;
+      }
+
+      .snowflake:nth-of-type(8) {
+        left: 80%;
+        -webkit-animation-delay: 1s, 0s;
+        animation-delay: 1s, 0s;
+      }
+
+      .snowflake:nth-of-type(9) {
+        left: 90%;
+        -webkit-animation-delay: 3s, 1.5s;
+        animation-delay: 3s, 1.5s;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .snowflakes,
+        #snowToggle {
+          display: none;
+        }
+      }
+    </style>
+
+    <!-- Scripts -->
+    <script src="assets/js/jquery.min.js" defer></script>
+    <script src="assets/js/breakpoints.min.js" defer></script>
+    <script src="assets/js/util.js" defer></script>
+    <script src="assets/js/main.js" defer></script>
+    <script src="assets/js/lightbox.js" defer></script>
+    <script>
+      // Offer the snow control only on themes that have snow.
+      (function () {
+        var toggle = document.getElementById("snowToggle");
+        var snow = getComputedStyle(document.body).getPropertyValue("--snowflakes-display").trim();
+        if (snow === "none") return;
+        toggle.hidden = false;
+        toggle.addEventListener("click", function () {
+          var stopped = document.body.classList.toggle("is-snow-stopped");
+          toggle.textContent = stopped ? "Let it snow" : "Stop the snow";
+        });
+      })();
+    </script>
+    <script>
+      document.getElementById("contactForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const form = e.target;
+        const button = form.querySelector("button[type=submit]");
+        const status = document.getElementById("responseMessage");
+
+        // Set contact_endpoint in _config.yml. Blank means demo mode: nothing is sent.
+        const endpoint = {{ site.contact_endpoint | jsonify }};
+        if (!endpoint) {
+          status.textContent = "This is a demo, so your message wasn't sent.";
+          return;
+        }
+
+        // One send at a time.
+        if (button.disabled) return;
+        button.disabled = true;
+        button.textContent = "Sending…";
+        status.textContent = "";
+
+        // Build URL-encoded form data
+        const data = new URLSearchParams();
+        data.append("name", form.name.value);
+        data.append("email", form.email.value);
+        data.append("phone", form.phone.value);
+        data.append("message", form.message.value);
+
+        // Send POST request with URL-encoded data
+        fetch(endpoint, {
+          method: "POST",
+          body: data
+        })
+          .then(response => {
+            if (response.ok) {
+              status.textContent = "Thank you! Your message has been sent.";
+              form.reset();
+            } else {
+              throw new Error("Network response was not ok.");
+            }
+          })
+          .catch(error => {
+            // The form keeps what they typed, so trying again is one click.
+            status.textContent = "Sorry, your message didn't go through. What you typed is still here, so please check your connection and try again.";
+          })
+          .finally(() => {
+            button.disabled = false;
+            button.textContent = "Send Message";
+          });
+      });
+    </script>
+  </body>
+
+</html>
