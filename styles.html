@@ -1,0 +1,8 @@
+---
+layout: default
+theme: christmas
+theme_title: "Style Test Page"
+content_file: content/elements.md
+---
+{% capture content_markdown %}{% include_relative {{ page.content_file }} %}{% endcapture %}
+{{ content_markdown | markdownify }}

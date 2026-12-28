@@ -1,0 +1,11 @@
+---
+layout: default
+year: 2026
+theme: christmas
+theme_title: "Example Family Christmas"
+theme_greeting: "Wishing you a wonderful Christmas!"
+theme_description: "A demo card. Make it yours."
+content_file: content/sample.md
+---
+{% capture content_markdown %}{% include_relative {{ page.content_file }} %}{% endcapture %}
+{{ content_markdown | markdownify }}
