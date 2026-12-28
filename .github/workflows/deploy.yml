@@ -1,0 +1,86 @@
+name: Deploy
+
+# Never add pull_request or pull_request_target: this job can read a private repo.
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [content-updated]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # A true/false flag only. The token itself is passed to one step below.
+      HAS_CONTENT_TOKEN: ${{ secrets.CONTENT_REPO_TOKEN != '' }}
+      CONTENT_REPO: ${{ vars.CONTENT_REPO }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # Half-configured would publish the demo over the real site, or check out
+      # this repo as its own content. Stop instead.
+      - name: Check content settings
+        run: |
+          if [ "$HAS_CONTENT_TOKEN" = "true" ] && [ -z "$CONTENT_REPO" ]; then
+            echo "::error::CONTENT_REPO_TOKEN is set but the CONTENT_REPO variable is not."; exit 1
+          fi
+          if [ "$HAS_CONTENT_TOKEN" != "true" ] && [ -n "$CONTENT_REPO" ]; then
+            echo "::error::CONTENT_REPO is set but the CONTENT_REPO_TOKEN secret is not."; exit 1
+          fi
+
+      - name: Check out private content
+        if: env.HAS_CONTENT_TOKEN == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.CONTENT_REPO }}
+          token: ${{ secrets.CONTENT_REPO_TOKEN }}
+          path: _private-content
+          persist-credentials: false
+
+      - name: Overlay private content
+        if: env.HAS_CONTENT_TOKEN == 'true'
+        run: |
+          rm -f index.html content/sample.md
+          rsync -a --exclude='.git' --exclude='.github' --exclude='.githooks' _private-content/ ./
+          rm -rf _private-content
+
+      # A photo can skip the commit hook, so check again before publishing.
+      # File names are hidden because this log is public.
+      - name: Stop if a photo has GPS data
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libimage-exiftool-perl
+          if ! .githooks/photo-location check images content >/dev/null; then
+            echo "::error::A photo has GPS data, or the check could not run."; exit 1
+          fi
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+          verbose: false
+
+      - uses: actions/upload-pages-artifact@v3
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
